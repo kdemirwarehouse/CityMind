@@ -7,8 +7,8 @@ import pytest
 from simulator.sumo.analysis import analyze_net, analyze_osm
 
 
-def test_osm_counts_highways_and_signal_nodes_separately(tmp_path: Path) -> None:
-    path = tmp_path / "tags.osm"
+def test_osm_counts_highways_and_signal_nodes_separately(sumo_dir: Path) -> None:
+    path = sumo_dir / "tags.osm"
     path.write_text("""
         <osm>
           <bounds minlon="0" minlat="0" maxlon="1" maxlat="1"/>
@@ -29,8 +29,8 @@ def test_osm_counts_highways_and_signal_nodes_separately(tmp_path: Path) -> None
     assert result["signal_nodes"] == 2
 
 
-def test_net_counts_distinct_neighbours_and_weak_components(tmp_path: Path) -> None:
-    path = tmp_path / "graph.net.xml"
+def test_net_counts_distinct_neighbours_and_weak_components(sumo_dir: Path) -> None:
+    path = sumo_dir / "graph.net.xml"
     path.write_text("""
         <net>
           <junction id="A" type="traffic_light"/>
@@ -67,8 +67,8 @@ def test_net_counts_distinct_neighbours_and_weak_components(tmp_path: Path) -> N
     assert result["largest_component_nodes"] == 4
 
 
-def test_unsignaled_loop_does_not_count_itself_as_neighbour(tmp_path: Path) -> None:
-    path = tmp_path / "loop.net.xml"
+def test_unsignaled_loop_does_not_count_itself_as_neighbour(sumo_dir: Path) -> None:
+    path = sumo_dir / "loop.net.xml"
     path.write_text(
         '<net><junction id="A" type="priority"/>'
         '<edge id="loop" from="A" to="A"><lane length="1"/></edge></net>',
@@ -91,8 +91,8 @@ def test_unsignaled_loop_does_not_count_itself_as_neighbour(tmp_path: Path) -> N
     (analyze_net, '<net><junction id="A"/><junction id="B"/>'
                   '<edge id="1" from="A" to="B"><lane length="NaN"/></edge></net>'),
 ])
-def test_reject_incomplete_input(tmp_path: Path, analyze, xml: str) -> None:
-    path = tmp_path / "bad.xml"
+def test_reject_incomplete_input(sumo_dir: Path, analyze, xml: str) -> None:
+    path = sumo_dir / "bad.xml"
     path.write_text(xml, encoding="utf-8")
     with pytest.raises(ValueError):
         analyze(path)

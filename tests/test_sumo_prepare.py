@@ -53,8 +53,8 @@ def test_reject_invalid_run(change: dict) -> None:
     [39, 38, 40, 91],
     [-181, 38, 40, 39],
 ])
-def test_reject_invalid_bounds(tmp_path: Path, bounds: list) -> None:
-    config = tmp_path / "invalid.json"
+def test_reject_invalid_bounds(sumo_dir: Path, bounds: list) -> None:
+    config = sumo_dir / "invalid.json"
     config.write_text(json.dumps({"bbox": bounds, "run": asdict(PILOT)}), encoding="utf-8")
     with pytest.raises(ValueError):
         load_config(config)
@@ -84,12 +84,12 @@ def converter(monkeypatch: pytest.MonkeyPatch) -> Mock:
     return mock
 
 
-def test_download_and_repeat_offline(tmp_path: Path, download: Mock, converter: Mock) -> None:
+def test_download_and_repeat_offline(sumo_dir: Path, download: Mock, converter: Mock) -> None:
     bounds = ",".join(map(str, BBOX))
     url = f"https://api.openstreetmap.org/api/0.6/map?bbox={bounds}"
     download.side_effect = None
     download.return_value = httpx.Response(200, content=OSM, request=httpx.Request("GET", url))
-    first = tmp_path / "first"
+    first = sumo_dir / "first"
     assert prepare.main(["--download", "--output", str(first)]) == 0
     download.assert_called_once()
     assert download.call_args.args[0] == url
@@ -108,7 +108,7 @@ def test_download_and_repeat_offline(tmp_path: Path, download: Mock, converter: 
     assert command[command.index("--tls.guess") + 1] == "false"
     assert any(call.args[0] == command for call in converter.call_args_list)
 
-    second = tmp_path / "second"
+    second = sumo_dir / "second"
     assert prepare.main(["--osm", str(first / "map.osm"), "--sha256", DIGEST,
                          "--output", str(second)]) == 0
     download.assert_called_once()
@@ -117,13 +117,13 @@ def test_download_and_repeat_offline(tmp_path: Path, download: Mock, converter: 
 
 
 @pytest.mark.parametrize("seed", [0, 2**31 - 1])
-def test_custom_run(tmp_path: Path, download: Mock, converter: Mock, seed: int) -> None:
-    source = tmp_path / "test.osm"
+def test_custom_run(sumo_dir: Path, download: Mock, converter: Mock, seed: int) -> None:
+    source = sumo_dir / "test.osm"
     source.write_bytes(OSM)
-    config = tmp_path / "test.json"
+    config = sumo_dir / "test.json"
     run = replace(PILOT, seed=seed, step_seconds=2, duration_seconds=60)
     config.write_text(json.dumps({"bbox": BBOX, "run": asdict(run)}), encoding="utf-8")
-    output = tmp_path / "out"
+    output = sumo_dir / "out"
     assert prepare.main(["--config", str(config), "--osm", str(source),
                          "--output", str(output)]) == 0
     root = ET.parse(output / "run.sumocfg")
@@ -134,10 +134,10 @@ def test_custom_run(tmp_path: Path, download: Mock, converter: Mock, seed: int) 
 
 
 @pytest.mark.parametrize("failure", ["missing", "empty", "digest", "download", "netconvert"])
-def test_failure_does_not_publish(tmp_path: Path, download: Mock, converter: Mock,
+def test_failure_does_not_publish(sumo_dir: Path, download: Mock, converter: Mock,
                                   failure: str) -> None:
-    source = tmp_path / "test.osm"
-    output = tmp_path / "out"
+    source = sumo_dir / "test.osm"
+    output = sumo_dir / "out"
     args = ["--osm", str(source)]
     if failure == "download":
         args = ["--download"]
@@ -162,11 +162,11 @@ def test_failure_does_not_publish(tmp_path: Path, download: Mock, converter: Moc
         converter.assert_not_called()
 
 
-def test_do_not_overwrite_previous_run(tmp_path: Path, download: Mock, converter: Mock) -> None:
-    prior = tmp_path / "map.osm"
+def test_do_not_overwrite_previous_run(sumo_dir: Path, download: Mock, converter: Mock) -> None:
+    prior = sumo_dir / "map.osm"
     prior.write_bytes(OSM)
     with pytest.raises(SystemExit) as exc:
-        prepare.main(["--download", "--output", str(tmp_path)])
+        prepare.main(["--download", "--output", str(sumo_dir)])
     assert exc.value.code == 2
     download.assert_not_called()
     converter.assert_not_called()
