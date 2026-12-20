@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 import httpx
 
 from .adapter import DEFAULT_CONFIG, SumoRunConfig, load_config
+from .roads import prepare_roads
+from .signals import signal_joins, write_joins
 
 OSM_API = "https://api.openstreetmap.org/api/0.6/map"
 ATTRIBUTION = "© OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright"
@@ -31,11 +33,12 @@ def write_sumocfg(path: Path, run: SumoRunConfig) -> None:
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def convert(directory: Path, boundary: str, run: SumoRunConfig) -> dict:
+def convert(directory: Path, boundary: str, run: SumoRunConfig, options: list[str]) -> dict:
     command = [
-        "netconvert", "--osm-files", "map.osm", "--output-file", "map.net.xml",
+        "netconvert", "--osm-files", "roads.osm", "--output-file", "map.net.xml",
         "--keep-edges.by-vclass", "passenger", "--keep-edges.in-geo-boundary", boundary,
         "--tls.guess", "false", "--xml-validation", "local", "--seed", str(run.seed),
+        "--geometry.min-radius.fix", "--geometry.max-angle.fix", *options,
     ]
     version = subprocess.run(
         ["netconvert", "--version"], check=True, capture_output=True, text=True, timeout=30
@@ -90,9 +93,16 @@ def prepare(args: argparse.Namespace) -> None:
         directory = Path(staging) / "run"
         directory.mkdir()
         (directory / "map.osm").write_bytes(osm)
+        options = prepare_roads(root, directory, bbox)
+        roads = ET.parse(directory / "roads.osm").getroot()
+        joins = signal_joins(roads, bbox)
+        if joins:
+            write_joins(directory / "signals.nod.xml", joins)
+            options.extend(["--node-files", "signals.nod.xml"])
         manifest = {
             "source": source, "attribution": ATTRIBUTION, "osm_sha256": digest,
-            "bbox": bbox, "run": asdict(run), **convert(directory, boundary, run),
+            "bbox": bbox, "run": asdict(run), "signal_joins": joins,
+            **convert(directory, boundary, run, options),
         }
         (directory / "manifest.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -114,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         prepare(args)
-    except (OSError, ValueError, ET.ParseError, httpx.HTTPError, subprocess.SubprocessError) as exc:
+    except (OSError, KeyError, ValueError, ET.ParseError, httpx.HTTPError, subprocess.SubprocessError) as exc:
         parser.error(f"Ağ hazırlanamadı: {exc}")
     return 0
 
