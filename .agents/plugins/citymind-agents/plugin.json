@@ -1,0 +1,11 @@
+{
+  "name": "citymind-agents",
+  "displayName": "CityMind Agents",
+  "version": "1.0.0",
+  "description": "CityMind akıllı şehir projesi için 3 kademeli (Hydrogen/Carbon) subagent ekibi, görev yönlendirme skilli ve çalışma kuralları.",
+  "suggestedPrompts": [
+    "citymind-architect ile CityMind sistem mimarisini ve veri kontratlarını tasarla",
+    "CityMind geliştirme fazlarını çıkar ve görevleri 3 kademeli subagent ekibine bölüştür",
+    "İlk modül için görev şablonunu doldurup ilgili subagent'a delege et"
+  ]
+}
