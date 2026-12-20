@@ -85,4 +85,4 @@ jobs:
           python -m ml.demo > /dev/null
 
       - name: Run integration and unit tests
-        run: python -m pytest -v tests/test_prototype_integration.py
+        run: python -m pytest -v tests/
