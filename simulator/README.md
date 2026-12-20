@@ -107,57 +107,85 @@ netconvert --version
 sumo --version
 ```
 
-### İlk indirme, dönüşüm ve kontrol
+Pip paketindeki komutlar, `SUMO_HOME` tanımlı değilse kendi kurulum dizinini
+kullanır. Elle kurduysanız `SUMO_HOME` değişkenini
+`data/typemap/osmNetconvert.typ.xml` dosyasını içeren SUMO kök dizinine
+ayarlayın ve bu dizinin `bin` alt dizinini `PATH` değişkenine ekleyin.
+Araçlar tip dosyasını bulamıyorsa eski bir `SUMO_HOME` tanımını kontrol edin.
+
+### Ağı açma ve çalıştırma
+
+`build/firat-v2/` Git dışında tutulur. Bu dizinde `map.osm`, `map.net.xml`
+ve `run.sumocfg` hazırsa doğrudan aşağıdaki komutları çalıştırın. Dosyalar
+yoksa önce bir sonraki bölümdeki iki hazırlama yönteminden birini seçin.
 
 ```sh
-python -m simulator.sumo.prepare --download --output build/firat
-python -m simulator.sumo.analysis --osm build/firat/map.osm --net build/firat/map.net.xml
-sumo -c build/firat/run.sumocfg --no-step-log --duration-log.statistics
+python -m simulator.sumo.analysis --osm build/firat-v2/map.osm --net build/firat-v2/map.net.xml
+sumo -c build/firat-v2/run.sumocfg --no-step-log --duration-log.statistics
 ```
 
-İlk komut `map.osm` girdisini, `map.net.xml` ağını, `run.sumocfg` koşu
-ayarlarını ve `manifest.json` kaydını oluşturur. İkinci komut yol türlerini,
-bağlı bileşenleri, kavşak adaylarını ve sinyalleri JSON olarak terminale yazar.
-Sinyalli geçitler de SUMO'da sinyalli düğüm olabilir. Sayımları
-[ADR-0002](../contracts/adr/0002-geospatial-foundation.md) ölçütleri ve
-[pilot bulgularıyla](../docs/firat-pilot.md) karşılaştırın. Son komut ağı
-yükler. Varsayılan koşunun 3.600 simülasyon saniyesinde sıfır araçla bitmesi beklenir.
-
-### Aynı girdiyi çevrimdışı kullanma
-
-OSM yanıtı zamanla değişebilir. İlk koşunun `build/firat` dizinini Git dışında
-saklayın. Tekrarda ilk manifestteki `osm_sha256` değerini kullanarak arşivlenen
-XML'i doğrulayın. PowerShell'de özeti şöyle okuyun.
-
-```powershell
-$digest = (Get-Content -Raw -Encoding UTF8 build/firat/manifest.json | ConvertFrom-Json).osm_sha256
-```
-
-Linux ve macOS için eşdeğer komut aşağıdadır.
+İlk komut analizi JSON olarak terminale yazar. İkinci komut ağı yükler.
+Varsayılan koşu 3.600 simülasyon saniyesinde sıfır araçla biter.
+Masaüstünde aynı ağı ve sinyalleri SUMO arayüzünde incelemek için
+depo kökünden şu komutu çalıştırın.
 
 ```sh
-digest=$(python -c "import json; print(json.load(open('build/firat/manifest.json', encoding='utf-8'))['osm_sha256'])")
+sumo-gui -c build/firat-v2/run.sumocfg
 ```
 
-Her iki kabukta da aynı dosyadan yeni bir dizine dönüşüm yapın.
+Analiz, otomobillere açık yollarda en az üç farklı komşusu olan düğümü
+kavşak adayı sayar. Sinyal kontrollü kavşakta ayrıca en az bir otomobil
+hareketinin geçerli bir sinyal planıyla eşleşmesi gerekir. Tek yönlü
+yaklaşım sinyalleri, aynı OSM yolunda 35 metre içindeki kavşakla birleştirilir.
+Yaya geçidi sinyalleri ayrı kalır. Hazır pilot ağı on sinyal kontrollü
+kavşak içerir. Araç talebi eklemeden, bu kavşakların her birinden bir test
+aracı geçirerek sinyal hareketlerini kontrol edin.
 
 ```sh
-python -m simulator.sumo.prepare --osm build/firat/map.osm --sha256 "$digest" --config simulator/sumo/pilot.json --output build/firat-tekrar
+python -m pytest -q tests/verify_sumo_pilot.py
 ```
 
-İki manifestteki `net_sha256` değerlerini karşılaştırın. Tekrar için aynı
-araç sürümünü, dönüşüm seçeneklerini ve [pilot ayarlarını](sumo/pilot.json)
-koruyun. Farklı bir senaryo için dosyanın kopyasını `--config` ile verin.
+Ayrıntılar için
+[ADR-0002](../contracts/adr/0002-geospatial-foundation.md),
+[ADR-0003](../contracts/adr/0003-signal-topology.md) ve
+[pilot bulgularına](../docs/firat-pilot.md) bakın.
+
+### Ağı hazırlama
+
+Her dönüşüm için yeni veya boş bir `--output` dizini seçin. Aşağıdaki
+komutlar eski `build/firat/` arşivini korur.
+
+**Arşiv varsa** ilk pilotun ham XML dosyasını aşağıdaki SHA-256 özetiyle
+doğrulayarak çevrimdışı dönüştürün. Başka bir kesit kullanıyorsanız o
+kesitin ilk `manifest.json` dosyasındaki `osm_sha256` değerini girin.
+
+```sh
+python -m simulator.sumo.prepare --osm build/firat/map.osm --sha256 9e25ce32c89ec68105fe31d7b8c25a7c89c332d95db5a94e71e6f8326c4ffa6e --config simulator/sumo/pilot.json --output build/firat-v2
+```
+
+**Arşiv yoksa** güncel kesiti OSM üzerinden alın. Yanıt zamanla değişebilir.
+
+```sh
+python -m simulator.sumo.prepare --download --output build/firat-v2
+```
+
+Hazırlama aracı ham `map.osm` dosyasını aynen saklar. `roads.osm` ara
+dosyasından erişimi kısıtlı yolları ve `service=*` alt türü belirtilen
+servis yollarını çıkarır. Kalan `highway=service` yolları için
+`service.typ.xml` otomobil erişimini tanımlar. Tek yönlü yaklaşım sinyali
+ile kavşak arasında uygun eşleşme varsa araç bunu `signals.nod.xml`
+dosyasına yazar. `netconvert` yalnızca `passenger` sınıfına açık yol
+parçalarını tutar. Genel sinyal tahmini kapalıdır.
+
+Tekrar için çıktı dizinini Git dışında saklayın. Aynı ham XML, kod, araç
+sürümü, dönüşüm seçenekleri ve [pilot ayarlarıyla](sumo/pilot.json)
+üretilen ağların `manifest.json` kayıtlarındaki `net_sha256` değerlerini
+karşılaştırın. Farklı bir senaryo için ayarların kopyasını `--config` ile verin.
 `bbox` sırası WGS84 dereceleriyle batı, güney, doğu, kuzeydir. Varsayılan
 `run.seed` değeri 42, `step_seconds` değeri 1, `duration_seconds` değeri
 3600'dür. Süre adımın tam katı olmalıdır. SUMO sıfırdan başlar. Manifestteki
 `start_utc` değeri bu anı gelecekteki [adaptör](../contracts/sumo-adapter-v1.md)
 için UTC'ye eşler.
-
-Her çalıştırmada yeni veya boş bir `--output` dizini seçin. İndirme
-başarısız olursa sakladığınız XML'i `--osm` ile kullanın. Özet uyuşmazsa
-ilk manifestle doğru XML'i eşleştirin. `netconvert` bulunamazsa sanal
-ortamın etkin olduğunu ve sürüm komutunun çalıştığını kontrol edin.
 
 Veri kaynağı [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright).
 Türetilen veri tabanını paylaşırken atfı ve aynı lisans koşullarını koruyun.
