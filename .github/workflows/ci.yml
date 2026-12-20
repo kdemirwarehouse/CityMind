@@ -1,0 +1,88 @@
+name: CityMind CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-test:
+    name: Verify & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify JSON contracts and plugin metadata
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          import jsonschema
+
+          schema_path = Path("contracts/telemetry_schema.json")
+          schema = json.loads(schema_path.read_text(encoding="utf-8"))
+          jsonschema.Draft202012Validator.check_schema(schema)
+
+          defs = schema.get("$defs", {})
+          endpoints = schema.get("x-api-endpoints", {})
+          checked_refs = 0
+
+          def check_ref(ref_value, context):
+              global checked_refs
+              if ref_value == "#":
+                  checked_refs += 1
+                  return
+              if ref_value.startswith("#/$defs/"):
+                  target = ref_value.removeprefix("#/$defs/")
+                  if target not in defs:
+                      raise SystemExit(f"Broken $ref in {context}: {ref_value}")
+                  checked_refs += 1
+                  return
+              raise SystemExit(f"Unsupported $ref in {context}: {ref_value}")
+
+          for ep_name, ep in endpoints.items():
+              req_ref = ep.get("request_schema")
+              if isinstance(req_ref, str):
+                  check_ref(req_ref, f"{ep_name}.request_schema")
+              for code, resp in ep.get("responses", {}).items():
+                  resp_ref = resp.get("schema")
+                  if isinstance(resp_ref, str):
+                      check_ref(resp_ref, f"{ep_name}.responses.{code}")
+
+          plugin_path = Path(".agents/plugins/citymind-agents/plugin.json")
+          plugin = json.loads(plugin_path.read_text(encoding="utf-8"))
+          assert plugin.get("name") == "citymind-agents", "Unexpected plugin name"
+
+          print(f"VERIFY OK: schema valid, {len(endpoints)} endpoints, {checked_refs} $ref checks passed, plugin.json valid.")
+          EOF
+
+      - name: Verify simulator and ML smoke runs
+        run: |
+          python -m simulator.main --ticks 2 --interval 0 --seed 42 > /dev/null
+          python -m ml.demo > /dev/null
+
+      - name: Run integration and unit tests
+        run: python -m pytest -v tests/test_prototype_integration.py
