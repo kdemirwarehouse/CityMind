@@ -1,0 +1,9 @@
+{
+  "bbox": [39.155, 38.663, 39.212, 38.699],
+  "run": {
+    "seed": 42,
+    "start_utc": "2026-12-20T09:00:00Z",
+    "step_seconds": 1,
+    "duration_seconds": 3600
+  }
+}
