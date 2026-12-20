@@ -93,7 +93,7 @@ def prepare(args: argparse.Namespace) -> None:
         directory = Path(staging) / "run"
         directory.mkdir()
         (directory / "map.osm").write_bytes(osm)
-        options = prepare_roads(root, directory, bbox)
+        options, splits = prepare_roads(root, directory, bbox)
         roads = ET.parse(directory / "roads.osm").getroot()
         joins = signal_joins(roads, bbox)
         if joins:
@@ -101,7 +101,7 @@ def prepare(args: argparse.Namespace) -> None:
             options.extend(["--node-files", "signals.nod.xml"])
         manifest = {
             "source": source, "attribution": ATTRIBUTION, "osm_sha256": digest,
-            "bbox": bbox, "run": asdict(run), "signal_joins": joins,
+            "bbox": bbox, "run": asdict(run), "signal_joins": joins, "way_splits": splits,
             **convert(directory, boundary, run, options),
         }
         (directory / "manifest.json").write_text(

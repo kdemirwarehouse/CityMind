@@ -25,7 +25,8 @@ def test_service_access_and_restriction_members(sumo_dir: Path) -> None:
           </relation>
           <relation id="bus"><tag k="type" v="route"/></relation>
         </osm>""")
-    options = prepare_roads(source, sumo_dir, (0, 0, 1, 1))
+    options, splits = prepare_roads(source, sumo_dir, (0, 0, 1, 1))
+    assert splits == {}
     assert options == ["--type-files", "${SUMO_HOME}/data/typemap/osmNetconvert.typ.xml,service.typ.xml"]
     service = ET.parse(sumo_dir / "service.typ.xml").find("type[@id='highway.service']")
     assert "passenger" in service.get("allow").split()
@@ -44,7 +45,7 @@ def test_service_access_and_restriction_members(sumo_dir: Path) -> None:
 def test_no_general_access_for_restricted_service(sumo_dir: Path, key: str, value: str) -> None:
     root = ET.fromstring('<osm><way id="s"><tag k="highway" v="service"/></way></osm>')
     ET.SubElement(root.find("way"), "tag", k=key, v=value)
-    assert prepare_roads(root, sumo_dir, (0, 0, 1, 1)) == []
+    assert prepare_roads(root, sumo_dir, (0, 0, 1, 1)) == ([], {})
     assert ET.parse(sumo_dir / "roads.osm").find("way") is None
 
 
@@ -67,3 +68,31 @@ def test_blocked_nodes_and_signal_bounds_preserve_source(sumo_dir: Path) -> None
     assert roads.find("node[@id='inside']/tag").get("v") == "traffic_signals"
     assert roads.find("node[@id='outside']").get("lon") == "2"
     assert roads.find("node[@id='outside']/tag") is None
+
+
+@pytest.mark.parametrize("restricted", [False, True])
+def test_parallel_routes_keep_geometry_and_restrictions(sumo_dir: Path, restricted: bool) -> None:
+    root = ET.fromstring("""
+        <osm>
+          <way id="1"><nd ref="A"/><nd ref="B"/><tag k="highway" v="residential"/></way>
+          <way id="2"><nd ref="B"/><nd ref="M"/><nd ref="A"/>
+            <tag k="highway" v="residential"/><tag k="name" v="Test"/>
+          </way>
+        </osm>""")
+    if restricted:
+        root.append(ET.fromstring("""
+            <relation><member type="way" ref="2" role="from"/>
+              <tag k="type" v="restriction"/>
+            </relation>"""))
+    before = ET.tostring(root)
+    _, splits = prepare_roads(root, sumo_dir, (0, 0, 1, 1))
+    assert ET.tostring(root) == before
+    ways = ET.parse(sumo_dir / "roads.osm").findall("way")
+    if restricted:
+        assert not splits and len(ways) == 2
+    else:
+        assert splits == {"3": {"way": "2", "via": "M"}}
+        assert [[n.get("ref") for n in w.findall("nd")] for w in ways] == [
+            ["A", "B"], ["B", "M"], ["M", "A"],
+        ]
+        assert all(w.find("tag[@v='Test']") is not None for w in ways[1:])
