@@ -12,7 +12,9 @@ SUMO kurulmadan ve internete bağlanmadan da çalışabilmeli.
 
 1. `simulator/` pilot alanını WGS84 ondalık dereceyle **batı, güney, doğu,
    kuzey** sırasıyla tanımlar. Pilot sorgusu
-   `/api/0.6/map?bbox=39.155,38.663,39.207,38.699` biçimindedir.
+   `/api/0.6/map?bbox=39.155,38.663,39.212,38.699` biçimindedir.
+   [Kampüs sınırı](https://www.openstreetmap.org/way/438269427) doğuda
+   39.2073082° boylamına ulaştığı için sınırı 39.212° seçtik.
    Dönüşümde `--keep-edges.in-geo-boundary` ile aynı dikdörtgen kullanılır.
    Bu seçim yolları sınırda kesmez. Dışarı taşan yol uçları kalabilir.
 2. Açıkça indirilen veya yerelden sağlanan OSM XML dosyası çevrimdışı dönüşümün
