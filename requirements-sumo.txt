@@ -1,0 +1,4 @@
+-r requirements.txt
+# TraCI ve sumolib, motorun kendi tools dizininden yüklenir.
+eclipse-sumo==1.29.0
+sumo-data==1.29.0
