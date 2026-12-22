@@ -1,10 +1,10 @@
 """SUMO adaptörü v1 için koşuya özel TraCI bağlantısı ve araç ölçümleri."""
 
+import subprocess
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
 from math import fsum
 from pathlib import Path
-import subprocess
 
 from .adapter import SumoRunConfig, TrafficSample
 from .runtime import load_sumo

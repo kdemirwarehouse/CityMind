@@ -1,7 +1,7 @@
 """İsteğe bağlı SUMO araçlarını aynı eclipse-sumo kurulumundan yükler."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import ModuleType
 
 
@@ -12,8 +12,8 @@ def load_sumo() -> tuple[ModuleType, ModuleType, str]:
         home = Path(SUMO_HOME)
         sys.path.insert(0, str(home / "tools"))
         try:
-            import traci
             import sumolib
+            import traci
         finally:
             sys.path.pop(0)
     except ImportError as exc:
