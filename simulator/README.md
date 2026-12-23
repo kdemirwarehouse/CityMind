@@ -76,8 +76,9 @@ assert all(not ev["is_injected_anomaly"] for ev in clean_events)
 ## 4. Fırat Üniversitesi pilotu için SUMO yol ağı
 
 Elazığ'daki kampüs ve çevresinin OpenStreetMap (OSM) verisini indirip otomobil
-ağını oluşturabilirsiniz. Bu aşamada araç talebi, rota üretimi ve canlı telemetri
-bağlantısı yoktur. Mevcut sensör simülatörü SUMO kurulmadan çalışır.
+ağını oluşturabilirsiniz. Aşağıdaki ağ kontrolü araçsız çalışır. Sentetik
+araç talebi, rota üretimi ve HTTP telemetrisi için [trafik koşusu
+rehberini](../README.md) izleyin. Sensör simülatörü SUMO kurulmadan çalışır.
 
 ### Kurulum
 
@@ -184,8 +185,8 @@ karşılaştırın. Farklı bir senaryo için ayarların kopyasını `--config` 
 `bbox` sırası WGS84 dereceleriyle batı, güney, doğu, kuzeydir. Varsayılan
 `run.seed` değeri 42, `step_seconds` değeri 1, `duration_seconds` değeri
 3600'dür. Süre adımın tam katı olmalıdır. SUMO sıfırdan başlar. Manifestteki
-`start_utc` değeri bu anı gelecekteki [adaptör](../contracts/sumo-adapter-v1.md)
-için UTC'ye eşler.
+`start_utc` değeri bu anı UTC'ye eşler. Trafik koşusunda
+[adaptör](../contracts/sumo-adapter-v1.md) senaryonun kendi zaman ayarlarını kullanır.
 
 Veri kaynağı [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright).
 Türetilen veri tabanını paylaşırken atfı ve aynı lisans koşullarını koruyun.
