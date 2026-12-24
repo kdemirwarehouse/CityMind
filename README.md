@@ -28,12 +28,16 @@ gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
 | --- | --- | ---: | ---: | ---: | ---: |
 | `low` | Sabit süreli | 13.3 | 1.1 | 50.9 | 24.1 |
 | `low` | Kuyruğa göre | 5.3 (-60%) | 0.5 (-59%) | 51.6 (+1%) | 23.4 (-3%) |
+| `low` | Pekiştirmeli öğrenme | 5.6 (-58%) | 0.5 (-58%) | 51.4 (+1%) | 23.6 (-2%) |
 | `normal` | Sabit süreli | 13.8 | 2.3 | 102.4 | 47.6 |
 | `normal` | Kuyruğa göre | 5.0 (-64%) | 0.8 (-63%) | 104.2 (+2%) | 45.8 (-4%) |
+| `normal` | Pekiştirmeli öğrenme | 5.3 (-62%) | 0.9 (-61%) | 103.9 (+1%) | 46.1 (-3%) |
 | `evening` | Sabit süreli | 15.2 | 5.1 | 202.0 | 98.0 |
 | `evening` | Kuyruğa göre | 5.1 (-67%) | 1.7 (-66%) | 207.9 (+3%) | 92.1 (-6%) |
+| `evening` | Pekiştirmeli öğrenme | 6.4 (-58%) | 2.1 (-58%) | 207.5 (+3%) | 92.5 (-6%) |
 | `morning` | Sabit süreli | 18.1 | 9.1 | 296.3 | 153.7 |
 | `morning` | Kuyruğa göre | 9.1 (-50%) | 4.6 (-50%) | 302.0 (+2%) | 148.0 (-4%) |
+| `morning` | Pekiştirmeli öğrenme | 9.6 (-47%) | 4.8 (-47%) | 301.1 (+2%) | 148.9 (-3%) |
 <!-- sinyal-tablosu:bitir -->
 
 Dikkat edilmesi gerekenler:
