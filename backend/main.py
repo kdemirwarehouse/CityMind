@@ -136,6 +136,7 @@ def _build_error_json_response(
 store = TelemetryStore(
     max_telemetry=_parse_int_env("CITYMIND_MAX_TELEMETRY_BUFFER", 10_000),
     max_anomalies=_parse_int_env("CITYMIND_MAX_ANOMALY_BUFFER", 5_000),
+    db_path=os.getenv("CITYMIND_DB_PATH") or None,
 )
 
 

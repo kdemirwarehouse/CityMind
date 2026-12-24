@@ -31,6 +31,7 @@ Sunucu ayağa kalktıktan sonra etkileşimli API dokümantasyonuna şu adreslerd
 
 | Değişken | Varsayılan | Açıklama |
 | :--- | :--- | :--- |
+| `CITYMIND_DB_PATH` | boş | Verilirse telemetri ve anomaliler bu SQLite dosyasında saklanır ([ADR-0011](../contracts/adr/0011-sqlite-persistence.md)). |
 | `CITYMIND_CORS_ORIGINS` | `*` | Virgülle ayrılmış izin verilen CORS origin listesi (örn. `http://localhost:3000,http://localhost:5173`). |
 | `CITYMIND_MAX_TELEMETRY_BUFFER` | `10000` | Bellek içi telemetri halka tamponunun maksimum kayıt kapasitesi. |
 | `CITYMIND_MAX_ANOMALY_BUFFER` | `5000` | Bellek içi anomali halka tamponunun maksimum kayıt kapasitesi. |
