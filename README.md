@@ -73,8 +73,8 @@ flowchart LR
    sensör olaylarını ayrı dosyalara yazar.
 3. İsteğe bağlı [FastAPI backend](backend/README.md), [telemetri v1](contracts/telemetry_schema.json)
    olaylarını doğrular, sınırlı bellekte tutar ve REST API üzerinden sunar.
-   Her yeni olay [ML modülünden](ml/README.md) geçer. Kayan pencerede Z-skoru ve
-   MAD ile bulunan anomaliler `GET /api/v1/anomalies` ucunda görünür
+   Her yeni olay [ML modülünden](ml/README.md) geçer. Son gözlemlerin eğiliminden
+   belirgin sapan değerler `GET /api/v1/anomalies` ucunda görünür
    ([ADR-0005](contracts/adr/0005-inline-anomaly-detection.md)).
 
    Sentetik veride ölçülen yakalama ve yanlış alarm sayıları
