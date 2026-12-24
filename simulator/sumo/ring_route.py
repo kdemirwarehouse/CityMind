@@ -13,6 +13,8 @@ STOP_LENGTH_M = 15
 ACCESS_CLASS = "passenger"
 # Durak yolun ters tarafındaysa aday yine kalır ama bu kadar metre uzun sayılır.
 WRONG_SIDE_PENALTY_M = 400
+# Dar yolda U dönüşü uzun araçları birbirine kilitler; ters taraftaki duraktan çok daha pahalı sayılır.
+TURNAROUND_PENALTY_M = 3000
 
 
 def stop_points(network: Path, stops: list[dict]) -> list[tuple[float, float]]:
@@ -42,6 +44,14 @@ def _candidates(net, point) -> list[tuple]:
         position = offset * edge.getLength() / geometry.polyLength(shape)
         found[edge.getID()] = (edge, position, distance + (0 if right else WRONG_SIDE_PENALTY_M))
     return list(found.values())
+
+
+def turnarounds(path: list) -> int:
+    """Yolda bir parçadan hemen kendi ters yönüne dönülen yer sayısı."""
+    return sum(
+        a.getFromNode().getID() == b.getToNode().getID() and a.getToNode().getID() == b.getFromNode().getID()
+        for a, b in pairwise(path)
+    )
 
 
 def _leg(net, start, end):
@@ -77,7 +87,10 @@ def plan_route(network: Path, stops_file: Path = STOPS_FILE) -> dict:
             for cost, chosen, legs in costs:
                 leg = _leg(net, chosen[-1], candidate)
                 if leg:
-                    choices.append((cost + leg[1] + candidate[2], [*chosen, candidate], [*legs, leg]))
+                    # Önceki ayağın son dönüşü de sayılsın diye bir parça geriden bakılır.
+                    before = legs[-1][0][-2:-1] if legs else []
+                    penalty = TURNAROUND_PENALTY_M * turnarounds([*before, *leg[0]])
+                    choices.append((cost + leg[1] + penalty + candidate[2], [*chosen, candidate], [*legs, leg]))
             if choices:
                 following.append(min(choices, key=lambda item: item[0]))
         if not following:
@@ -97,5 +110,6 @@ def plan_route(network: Path, stops_file: Path = STOPS_FILE) -> dict:
             "start": round(start, 2), "end": round(min(start + STOP_LENGTH_M, edge.getLength()), 2),
             "point": [round(v, 2) for v in edge.getFromNode().getCoord()],
         })
-    return {"route": route, "stops": placed, "length_m": round(sum(length for _, length in legs)),
+    used = [net.getEdge(edge) for edge in route]
+    return {"route": route, "stops": placed, "turnarounds": turnarounds(used), "length_m": round(sum(length for _, length in legs)),
             "leg_m": [round(length) for _, length in legs]}
