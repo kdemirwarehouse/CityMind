@@ -69,17 +69,17 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     for step in range(normal_steps):
         ts = base_time + timedelta(seconds=step * 10)
 
-        # 1) Normal Trafik Akışı (Kadıköy)
+        # 1) Normal Trafik Akışı (Rektörlük)
         idx += 1
         events.append(
             _make_event(
                 rng_uuid_index=idx,
-                sensor_id="traffic-kadikoy-01",
-                zone_id="zone-kadikoy",
+                sensor_id="traffic-rektorluk-01",
+                zone_id="zone-rektorluk",
                 sensor_type="traffic",
                 timestamp=ts,
-                lat=40.9901,
-                lon=29.0291,
+                lat=38.6783,
+                lon=39.2029,
                 metrics={
                     "congestion_index": round(46.0 + _normal_jitter(2.2), 2),
                     "avg_speed_kmh": round(54.0 + _normal_jitter(2.5), 2),
@@ -88,17 +88,17 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
             )
         )
 
-        # 2) Normal Hava Kalitesi Akışı - PM2.5 & CO2 (Beşiktaş)
+        # 2) Normal Hava Kalitesi Akışı - PM2.5 & CO2 (Mühendislik)
         idx += 1
         events.append(
             _make_event(
                 rng_uuid_index=idx,
-                sensor_id="air-besiktas-03",
-                zone_id="zone-besiktas",
+                sensor_id="air-muhendislik-03",
+                zone_id="zone-muhendislik",
                 sensor_type="air_quality",
                 timestamp=ts,
-                lat=41.0422,
-                lon=29.0067,
+                lat=38.6763,
+                lon=39.1918,
                 metrics={
                     "pm25_ug_m3": round(24.0 + _normal_jitter(1.5), 2),
                     "co2_ppm": round(425.0 + _normal_jitter(7.0), 2),
@@ -107,17 +107,17 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
             )
         )
 
-        # 3) Normal Enerji Şebekesi Akışı (Şişli)
+        # 3) Normal Enerji Şebekesi Akışı (Fırat Hastanesi)
         idx += 1
         events.append(
             _make_event(
                 rng_uuid_index=idx,
-                sensor_id="energy-sisli-07",
-                zone_id="zone-sisli",
+                sensor_id="energy-hastane-07",
+                zone_id="zone-hastane",
                 sensor_type="energy",
                 timestamp=ts,
-                lat=41.0602,
-                lon=28.9877,
+                lat=38.6786,
+                lon=39.2072,
                 metrics={
                     "load_kw": round(1120.0 + _normal_jitter(28.0), 2),
                     "voltage_v": round(230.0 + _normal_jitter(0.9), 2),
@@ -133,12 +133,12 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     events.append(
         _make_event(
             rng_uuid_index=idx,
-            sensor_id="traffic-kadikoy-01",
-            zone_id="zone-kadikoy",
+            sensor_id="traffic-rektorluk-01",
+            zone_id="zone-rektorluk",
             sensor_type="traffic",
             timestamp=spike_ts,
-            lat=40.9901,
-            lon=29.0291,
+            lat=38.6783,
+            lon=39.2029,
             metrics={
                 "congestion_index": 96.4,
                 "avg_speed_kmh": 11.5,
@@ -153,12 +153,12 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     events.append(
         _make_event(
             rng_uuid_index=idx,
-            sensor_id="traffic-kadikoy-01",
-            zone_id="zone-kadikoy",
+            sensor_id="traffic-rektorluk-01",
+            zone_id="zone-rektorluk",
             sensor_type="traffic",
             timestamp=spike_ts + timedelta(seconds=10),
-            lat=40.9901,
-            lon=29.0291,
+            lat=38.6783,
+            lon=39.2029,
             metrics={
                 "congestion_index": 94.8,
                 "avg_speed_kmh": 13.0,
@@ -173,12 +173,12 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     events.append(
         _make_event(
             rng_uuid_index=idx,
-            sensor_id="air-besiktas-03",
-            zone_id="zone-besiktas",
+            sensor_id="air-muhendislik-03",
+            zone_id="zone-muhendislik",
             sensor_type="air_quality",
             timestamp=spike_ts,
-            lat=41.0422,
-            lon=29.0067,
+            lat=38.6763,
+            lon=39.1918,
             metrics={
                 "pm25_ug_m3": 148.5,
                 "co2_ppm": 980.0,
@@ -193,12 +193,12 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     events.append(
         _make_event(
             rng_uuid_index=idx,
-            sensor_id="energy-sisli-07",
-            zone_id="zone-sisli",
+            sensor_id="energy-hastane-07",
+            zone_id="zone-hastane",
             sensor_type="energy",
             timestamp=spike_ts,
-            lat=41.0602,
-            lon=28.9877,
+            lat=38.6786,
+            lon=39.2072,
             metrics={
                 "load_kw": 1965.0,
                 "voltage_v": 196.4,
@@ -213,12 +213,12 @@ def build_demo_stream(seed: int = 42, normal_steps: int = 20) -> list[dict[str, 
     events.append(
         _make_event(
             rng_uuid_index=idx,
-            sensor_id="air-besiktas-03",
-            zone_id="zone-besiktas",
+            sensor_id="air-muhendislik-03",
+            zone_id="zone-muhendislik",
             sensor_type="air_quality",
             timestamp=spike_ts + timedelta(seconds=10),
-            lat=41.0422,
-            lon=29.0067,
+            lat=38.6763,
+            lon=39.1918,
             metrics={
                 "pm25_ug_m3": float("nan"),
                 "co2_ppm": float("inf"),
