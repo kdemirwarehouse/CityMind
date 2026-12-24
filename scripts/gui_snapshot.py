@@ -7,6 +7,7 @@ bulunduğu anı gösterir. Araçlar görünsün diye 3 kat büyük çizilir.
 
 import argparse
 import shutil
+import time
 from pathlib import Path
 
 from simulator.sumo.analysis import analyze_net
@@ -19,6 +20,8 @@ from simulator.sumo.signal_control import QueueController
 # C grubu (K8-K10), bkz. docs/asama-3-kavsak-listesi.md
 FOCUS = ("signal_4364549705", "signal_4364549706", "signal_4364549707")
 HALF_WIDTH_M = 90
+# Pencere yeniden çizilmeden alınan görüntü eski bir kareyi gösterir.
+REDRAW_WAIT_S = 1.5
 VIEW_SETTINGS = (
     '<viewsettings><scheme name="real world">'
     '<vehicles vehicle_exaggeration="3"/></scheme></viewsettings>'
@@ -69,6 +72,7 @@ def snapshot(target: Path, seconds: int, work: Path) -> int:
             connection.gui.setBoundary(view, x - HALF_WIDTH_M, y - HALF_WIDTH_M,
                                        x + HALF_WIDTH_M, y + HALF_WIDTH_M)
         if second == busiest:
+            time.sleep(REDRAW_WAIT_S)
             connection.gui.screenshot(view, str(target.resolve()))
             connection.simulationStep()  # görüntü bu adımda yazılır
 

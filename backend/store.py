@@ -206,7 +206,7 @@ class TelemetryStore:
         return [pair[1] for pair in indexed[:limit]]
 
     def get_map_traffic(self, zone_id: str | None = None, max_age_seconds: int = 0) -> MapTrafficResponse:
-        """Sensör başına son trafik ölçümü. Yaş, en yeni olayın veri zamanına göredir (ADR-0007)."""
+        """Sensör başına son trafik ölçümü. Yaş, aynı bölgenin en yeni olayına göredir (ADR-0007)."""
         with self._lock:
             traffic = [
                 (parse_utc_timestamp(event.timestamp), event)
@@ -217,9 +217,13 @@ class TelemetryStore:
         for moment, event in sorted(traffic, key=lambda pair: pair[0]):
             latest[event.sensor_id] = (moment, event)
         newest = max(latest.values(), key=lambda pair: pair[0], default=None)
+        # Kaynakların saati farklıdır; bir bölgenin yeni verisi ötekini gizlememeli.
+        newest_in_zone = {}
+        for moment, event in latest.values():
+            newest_in_zone[event.zone_id] = max(moment, newest_in_zone.get(event.zone_id, moment))
+        window = timedelta(seconds=max_age_seconds)
         current = sorted(
-            (event for moment, event in latest.values()
-             if moment >= newest[0] - timedelta(seconds=max_age_seconds)),
+            (event for moment, event in latest.values() if moment >= newest_in_zone[event.zone_id] - window),
             key=lambda event: event.sensor_id,
         )
         vehicles = sum(event.metrics.vehicle_count for event in current)

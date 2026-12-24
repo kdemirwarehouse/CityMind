@@ -75,3 +75,14 @@ def test_roads_report_missing_file_then_serve_it(client, sumo_dir):
     body = {"type": "FeatureCollection", "attribution": "© OpenStreetMap contributors", "features": []}
     (sumo_dir / "roads.geojson").write_text(json.dumps(body), encoding="utf-8")
     assert client.get("/api/v1/map/roads").json() == body
+
+
+def test_newer_data_from_another_zone_does_not_hide_a_zone(client):
+    campus = traffic(1, "sumo:kampus", 0, 4, 30)
+    other = {**traffic(2, "bagimsiz", 50, 7, 40), "zone_id": "baska",
+             "timestamp": "2026-12-24T12:00:00Z"}
+    client.post("/api/v1/telemetry/batch", json={"events": [campus, other]})
+    data = client.get("/api/v1/map/traffic").json()
+    check(data, "MapTrafficResponse")
+    assert [i["sensor_id"] for i in data["items"]] == ["bagimsiz", "sumo:kampus"]
+    assert data["latest_timestamp"] == "2026-12-24T12:00:00Z"
