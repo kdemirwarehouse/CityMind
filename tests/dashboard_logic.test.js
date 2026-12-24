@@ -18,3 +18,13 @@ test("göstergeler araç sayısıyla ağırlıklı hız verir", () => {
   assert.deepStrictEqual(totals(metrics), { segments: 2, vehicles: 4, speed: 30 });
   assert.deepStrictEqual(totals([]), { segments: 0, vehicles: 0, speed: null });
 });
+
+test("replayFrames groups traffic events by time", () => {
+  const { replayFrames } = require("../dashboard/logic.js");
+  const line = (timestamp, sensor_type = "traffic") => JSON.stringify({ timestamp, sensor_type });
+  const text = [line("2026-12-22T09:00:20Z"), line("2026-12-22T09:00:10Z"), line("2026-12-22T09:00:10Z"),
+    line("2026-12-22T09:00:05Z", "energy"), ""].join("\r\n");
+  const frames = replayFrames(text);
+  assert.deepStrictEqual(frames.map((f) => [f.timestamp, f.items.length]),
+    [["2026-12-22T09:00:10Z", 2], ["2026-12-22T09:00:20Z", 1]]);
+});

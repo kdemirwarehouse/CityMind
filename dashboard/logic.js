@@ -26,7 +26,22 @@
     return { segments: metrics.length, vehicles, speed: vehicles ? distance / vehicles : null };
   }
 
-  const api = { DENSITY_CLASSES, density, densityClass, totals };
+  // Koşunun telemetry.jsonl metnini zaman sıralı karelere böler; yalnız trafik olayları alınır.
+  function replayFrames(text) {
+    const byTime = new Map();
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      const event = JSON.parse(line);
+      if (event.sensor_type !== "traffic") continue;
+      if (!byTime.has(event.timestamp)) byTime.set(event.timestamp, []);
+      byTime.get(event.timestamp).push(event);
+    }
+    return [...byTime.keys()]
+      .sort((a, b) => Date.parse(a) - Date.parse(b))
+      .map((timestamp) => ({ timestamp, items: byTime.get(timestamp) }));
+  }
+
+  const api = { DENSITY_CLASSES, density, densityClass, totals, replayFrames };
   if (typeof module !== "undefined") module.exports = api;
   else root.CityLogic = api;
 })(this);
