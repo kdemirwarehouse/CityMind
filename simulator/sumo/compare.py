@@ -6,7 +6,9 @@ Depo kökünden: python -m simulator.sumo.compare
 import argparse
 import hashlib
 import json
+import os
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from math import fsum
 from pathlib import Path
@@ -34,41 +36,44 @@ def with_profile(scenario: Scenario, profile: str, seed: int) -> Scenario:
     return replace(scenario, demand=demand, run=replace(scenario.run, seed=seed))
 
 
-def simulate(scenario: Scenario, net, routes: Path, lights: list[str], method: str) -> dict:
-    """Tek koşu. Bekleme ve varışlar SUMO'nun yolculuk kayıtlarından alınır."""
+def simulate(scenario: Scenario, routes: Path, lights: list[str], method: str) -> dict:
+    """Tek koşu. Bekleme, varış ve kuyruk SUMO'nun kendi çıktılarından alınır."""
     if method not in METHODS:
         raise ValueError(f"Bilinmeyen yöntem: {method}")
-    traci, _, binary = load_sumo()
+    traci, sumolib, binary = load_sumo()
     trips = routes.with_name(f"{routes.stem}-{method}-trips.xml")
-    label = f"compare-{method}"
+    summary = routes.with_name(f"{routes.stem}-{method}-summary.xml")
     command = [
         binary, "--net-file", str(scenario.network), "--route-files", str(routes),
         "--seed", str(scenario.run.seed), "--step-length", str(scenario.run.step_seconds),
         "--time-to-teleport", "-1", "--collision.action", "warn", "--no-step-log", "--no-warnings",
         "--tripinfo-output", str(trips), "--tripinfo-output.write-unfinished", "true",
+        "--summary-output", str(summary),
     ]
-    queues = []
-    try:
-        traci.start(command, label=label, stdout=subprocess.DEVNULL)
-        connection = traci.getConnection(label)
+    duration, step = scenario.run.duration_seconds, scenario.run.step_seconds
+    if method == "sabit":
+        # Kontrol yok: TraCI gerekmez, aynı motor doğrudan çalışır.
+        subprocess.run([*command, "--end", str(duration)], check=True, stdout=subprocess.DEVNULL, timeout=600)
+    else:
+        net = sumolib.net.readNet(str(scenario.network), withInternal=False)
+        label = f"compare-{os.getpid()}"
         try:
-            controller = QueueController(connection, net, lights) if method == "kuyruk" else None
-            for elapsed in range(scenario.run.step_seconds, scenario.run.duration_seconds + 1,
-                                 scenario.run.step_seconds):
-                connection.simulationStep()
-                if controller:
+            traci.start(command, label=label, stdout=subprocess.DEVNULL)
+            connection = traci.getConnection(label)
+            try:
+                controller = QueueController(connection, net, lights)
+                for elapsed in range(step, duration + 1, step):
+                    connection.simulationStep()
                     controller.step(elapsed)
-                queues.append(sum(
-                    connection.vehicle.getSpeed(v) < 0.1 for v in connection.vehicle.getIDList()
-                ))
-        finally:
-            connection.close()
-    except traci.TraCIException as exc:
-        raise RuntimeError(f"SUMO koşusu başarısız: {exc}") from exc
+            finally:
+                connection.close()
+        except (traci.TraCIException, traci.FatalTraCIError) as exc:
+            raise RuntimeError(f"SUMO koşusu başarısız: {exc}") from exc
 
     records = ET.parse(trips).getroot().findall("tripinfo")
     waiting = [float(r.get("waitingTime")) for r in records]
     arrived = sum(float(r.get("arrival")) >= 0 for r in records)
+    queues = [int(r.get("halting")) for r in ET.parse(summary).getroot().findall("step")][: duration // step]
     return {
         "planned": scenario.demand.count,
         "departed": len(records),
@@ -89,15 +94,21 @@ def compare(scenario: Scenario, output: Path, profiles=PROFILES, seeds=SEEDS) ->
     analysis = analyze_net(scenario.network)
     lights = sorted({c for j in analysis["signal_junctions"].values() for c in j["controller_ids"]})
     output.mkdir(parents=True, exist_ok=True)
-    runs = []
+    cases = []
     for profile in profiles:
         for seed in seeds:
             case = with_profile(scenario, profile, seed)
             routes = output / f"{profile}-{seed}.rou.xml"
             generate_routes(net, case, routes)
-            for method in METHODS:
-                runs.append({"profile": profile, "seed": seed, "method": method,
-                             **simulate(case, net, routes, lights, method)})
+            cases.extend((profile, seed, method, case, routes) for method in METHODS)
+    # Koşular birbirinden bağımsızdır; sıra ve sonuçlar işçi sayısından etkilenmez.
+    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+        futures = [pool.submit(simulate, case, routes, lights, method)
+                   for _, _, method, case, routes in cases]
+        runs = [
+            {"profile": profile, "seed": seed, "method": method, **future.result()}
+            for (profile, seed, method, _, _), future in zip(cases, futures)
+        ]
     with scenario.network.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     results = {
