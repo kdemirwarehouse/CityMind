@@ -40,6 +40,13 @@ saniyede ağda kalıcı tıkanma oluştuğunu gösterdi (araç başına ortalama
 200-330 s). Ring sorusu tıkanmış ağda ölçülemeyeceği için `normal` profiline
 geçildi. Bu, ilk deneme sonucu görüldükten sonra yapılmış bir değişikliktir.
 
+## Kilitlenme düzeltmesi
+
+İlk 60 koşuda, 5 dakikalık sıklıkta bazı tohumlarda otobüsler dar bir yolda
+yaptırılan U dönüşünde birbirini kilitledi. Sonuçlar geçersiz sayıldı. Rota
+planlayıcısı U dönüşünden kaçınacak şekilde düzeltildi ve bütün koşular baştan
+yapıldı. Bir otobüs 600 saniyeden uzun takılırsa rapor üretilmez.
+
 ## Modelleme kararı
 
 Ağ dönüşümü kampüsün `highway.service` yollarını SUMO'nun `bus` sınıfına
