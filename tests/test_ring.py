@@ -67,3 +67,16 @@ def test_bus_picks_up_and_delivers_passengers(sumo_dir):
     result = simulate(scenario, plan, cars, [], "sabit", 2, window=(10, 60))
     assert result["boarded"] == result["completed"] == result["passengers"] == 5
     assert 0 <= result["mean_wait_s"] <= 240 and result["mean_tour_s"] > 100
+
+
+def test_turnarounds_are_counted():
+    from types import SimpleNamespace
+
+    from simulator.sumo.ring_route import turnarounds
+
+    def edge(a, b):
+        return SimpleNamespace(getFromNode=lambda: SimpleNamespace(getID=lambda: a),
+                               getToNode=lambda: SimpleNamespace(getID=lambda: b))
+
+    assert turnarounds([edge("a", "b"), edge("b", "c")]) == 0
+    assert turnarounds([edge("a", "b"), edge("b", "a"), edge("a", "d")]) == 1
