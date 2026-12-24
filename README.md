@@ -10,7 +10,15 @@ gözlemlenmiş trafik yoğunluğunu göstermez.
 
 **Ana soru:** Fırat kampüsü çevresinde trafik ışıklarını daha akıllı
 yönetirsek bekleme süresi azalır mı? **Henüz cevabı yok.** Ağ, simülasyon ve
-ölçüm altyapısı hazır. Akıllı sinyal kontrolü yazılmadı.
+ölçüm altyapısı ile harita ekranı hazır. Akıllı sinyal kontrolü yazılmadı.
+
+### Harita ekranı
+
+![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](docs/images/dashboard.png)
+
+`morning` profilli gerçek bir koşunun son anı (tohum 42). **Trafik talebi
+sentetiktir.** Bu koşuda anomali uyarısı çıkmadı. © OpenStreetMap contributors.
+Çalıştırma adımları [ekran belgesindedir](dashboard/README.md).
 
 ### Yol ağı ve ışıklar
 
@@ -56,11 +64,13 @@ flowchart LR
 
     API -- "yeni olay" --> ML["ML anomali tespiti"]
     ML -- "anomaliler" --> API
-    REST -. "planlanan" .-> DASH["Harita ekranı<br/>(planlanan)"]
+    NET --> ROADS["Yol dosyası<br/>(GeoJSON)"]
+    ROADS --> API
+    REST --> DASH["Harita ekranı<br/>(Leaflet)"]
     SIGNAL["Akıllı sinyal kontrolü<br/>(planlanan)"] -. "planlanan" .-> RUN
 
     classDef planned stroke-dasharray: 5 5,color:#666
-    class DASH,SIGNAL planned
+    class SIGNAL planned
 ```
 
 ## Sistem nasıl çalışıyor?
