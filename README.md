@@ -16,9 +16,13 @@ kıyasla dört talep profilinin hepsinde ortalama beklemeyi azalttı. Bu, sahada
 da aynı sonucun alınacağını göstermez: talep sentetiktir ve sabit süreler
 gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
 
+**Pekiştirmeli öğrenme (RL) basit kuraldan iyi olmadı.** RL de sabit süreliyi
+geçti, ancak dört profilin hepsinde ortalama beklemesi kuyruk kuralından
+yüksek kaldı.
+
 ### Işık kontrolü karşılaştırması
 
-![Sabit süreli ve kuyruğa göre ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](docs/images/sinyal-karsilastirma.png)
+![Sabit süreli, kuyruğa göre ve RL ile ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](docs/images/sinyal-karsilastirma.png)
 
 10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
 **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
@@ -42,16 +46,25 @@ gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
 
 Dikkat edilmesi gerekenler:
 
-- `morning` profilinde kural 10 tohumun 8'inde daha iyi, 2'sinde daha kötüdür.
+- `morning` profilinde kural ve RL, sabit süreliye göre 10 tohumun 8'inde daha
+  iyi, 2'sinde daha kötüdür.
+- RL, tohum tohum bakıldığında kuyruk kuralını `low` profilinde 10 tohumun
+  1'inde, `normal` ve `evening` profillerinde 2'sinde geçti; `morning`
+  profilinde hiçbirinde geçemedi.
+- RL tablosu bir kez, önceden sabitlenen ayarlarla 120 koşuda eğitildi
+  (tohum 101-220). Sonuç görüldükten sonra ayar değiştirilmedi
+  ([ADR-0009](contracts/adr/0009-rl-signal-control.md)).
 - Varan araç sayısındaki artış küçüktür. 900 saniye sonunda yolda olan
   araçlar "yarım kalan" sayılır.
 - Kural 10 s en az yeşil ve 6 s sarı süresini korur. Yaya fazı modellenmedi.
 - Işıkların varlığı OSM kaydına dayanır, [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
 
 Yöntem ve sabitlenen ölçüm düzeni [ADR-0008](contracts/adr/0008-signal-control-comparison.md)
-içindedir. Yeniden üretmek için:
+içindedir. Yeniden üretmek için (ilk komut yalnızca tabloyu baştan eğitmek
+istenirse gerekir):
 
 ```sh
+python -m simulator.sumo.train
 python -m simulator.sumo.compare
 python -m scripts.signal_report
 ```
@@ -112,7 +125,7 @@ flowchart LR
     NET --> ROADS["Yol dosyası<br/>(GeoJSON)"]
     ROADS --> API
     REST --> DASH["Harita ekranı<br/>(Leaflet)"]
-    SIGNAL["Kuyruğa göre<br/>ışık kontrolü"] -- "TraCI" --> RUN
+    SIGNAL["Işık kontrolü<br/>(kuyruk kuralı veya RL)"] -- "TraCI" --> RUN
 ```
 
 ## Sistem nasıl çalışıyor?
@@ -272,8 +285,7 @@ python -m pytest -v tests/test_traffic_e2e.py
 
 ## Yol haritası
 
-Gelecek aşamalarda pekiştirmeli öğrenme (RL) tabanlı sinyal kontrolü,
-kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
+Gelecek aşamalarda kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
 oynatma (replay) hedefleniyor.
 
 ## Harita verisi
