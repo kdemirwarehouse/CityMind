@@ -21,10 +21,10 @@ UTC_TIMESTAMP_PATTERN = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|\+0
 REQUIRED_SEVERITY_LEVELS: tuple[str, ...] = ("low", "medium", "high", "critical")
 
 DEFAULT_SEVERITY_THRESHOLDS: dict[str, float] = {
-    "low": 3.0,
-    "medium": 4.0,
-    "high": 5.5,
-    "critical": 7.5,
+    "low": 8.0,
+    "medium": 12.0,
+    "high": 16.0,
+    "critical": 24.0,
 }
 
 
@@ -34,32 +34,37 @@ class DetectorConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
     window_size: int = Field(
-        default=30,
-        ge=2,
-        le=100_000,
-        description="Her (sensor_id, metric_name) çifti için saklanacak maksimum gözlem sayısı.",
+        default=12,
+        ge=3,
+        le=1_000,
+        description="Eğilimin uydurulduğu, serinin son normal gözlem sayısı.",
     )
     min_samples: int = Field(
-        default=10,
+        default=8,
+        ge=3,
+        description="Alarm üretmeden önce gereken örnek sayısı (soğuk başlangıç eşiği).",
+    )
+    threshold: float = Field(
+        default=8.0,
+        gt=0.0,
+        allow_inf_nan=False,
+        description="Anomali karar eşiği: beklenen değerden sapma / ölçek.",
+    )
+    relative_floor: float = Field(
+        default=0.05,
+        gt=0.0,
+        allow_inf_nan=False,
+        description="Ölçeğin alt sınırı, pencere medyanına oranla.",
+    )
+    reset_after: int = Field(
+        default=5,
         ge=2,
-        description="Anomali alarmı üretmeye başlamadan önce gereken minimum örnek sayısı (soğuk başlangıç eşiği).",
+        description="Art arda bu kadar alarm yeni düzey sayılır ve pencere yeniden kurulur.",
     )
     max_series: int = Field(
         default=10_000,
         ge=1,
         description="Bellekte tutulan en fazla (sensor_id, metric_name) serisi. Aşılınca en eski güncellenen silinir.",
-    )
-    z_threshold: float = Field(
-        default=3.0,
-        gt=0.0,
-        allow_inf_nan=False,
-        description="Kayan Z-skoru anomali karar eşiği.",
-    )
-    mad_threshold: float = Field(
-        default=3.5,
-        gt=0.0,
-        allow_inf_nan=False,
-        description="Medyan Mutlak Sapma (MAD / düzeltilmiş Z-skoru) anomali karar eşiği.",
     )
     severity_thresholds: dict[str, float] = Field(
         default_factory=lambda: dict(DEFAULT_SEVERITY_THRESHOLDS),

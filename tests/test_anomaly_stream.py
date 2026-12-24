@@ -87,3 +87,29 @@ def test_detector_failure_does_not_lose_telemetry(client, detector, monkeypatch)
     monkeypatch.setattr(detector, "evaluate_event", fail)
     assert client.post("/api/v1/telemetry", json=SPIKE).status_code == 201
     assert client.get("/health").json()["telemetry_count"] == 1
+
+
+def flags(values, **config):
+    detector = StreamingAnomalyDetector(DetectorConfig(**config))
+    return [detector.evaluate_event(reading("s", value))[0] for value in values]
+
+
+def test_steady_trend_is_not_an_anomaly_but_a_jump_is():
+    rising = [100.0 + 20 * i for i in range(40)]
+    assert not any(result.is_anomaly for result in flags(rising))
+    *_, last = flags([*rising, 3000.0])
+    assert last.is_anomaly and last.severity == "critical"
+    assert last.baseline_mean == pytest.approx(900.0)
+
+
+def test_lasting_level_change_stops_alarming():
+    values = [100.0] * 10 + [300.0] * 20
+    alarms = [result.is_anomaly for result in flags(values)]
+    assert alarms[10:15] == [True] * 5
+    assert not any(alarms[15:])
+
+
+def test_scale_has_a_relative_floor():
+    # Sabit seride ölçek medyanın %5'idir: eşik 8 için %40'lık sapma sınırdır.
+    assert not flags([100.0] * 10 + [139.0])[-1].is_anomaly
+    assert flags([100.0] * 10 + [141.0])[-1].is_anomaly

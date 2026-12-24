@@ -236,10 +236,8 @@ def run_demo() -> list[AnomalyResult]:
     _configure_utf8_stdout()
 
     config = DetectorConfig(
-        window_size=30,
-        min_samples=10,
-        z_threshold=3.0,
-        mad_threshold=3.5,
+        window_size=12,
+        min_samples=8,
     )
     detector = StreamingAnomalyDetector(config=config)
     events = build_demo_stream(seed=42, normal_steps=20)
@@ -265,7 +263,7 @@ def run_demo() -> list[AnomalyResult]:
     print("=" * 88)
     print(
         f"Yapılandırma       : window_size={config.window_size}, min_samples={config.min_samples}, "
-        f"z_threshold={config.z_threshold}, mad_threshold={config.mad_threshold}"
+        f"threshold={config.threshold}"
     )
     print(
         f"İşlenen Olaylar    : Toplam={len(events)} "
