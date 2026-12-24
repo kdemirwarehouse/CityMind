@@ -4,6 +4,18 @@ Bu modül, **CityMind** akıllı şehir platformundaki trafik (`traffic`), hava 
 
 Tüm girdi ve çıktı modelleri [contracts/telemetry_schema.json](../contracts/telemetry_schema.json) (`schema_version: "1.0.0"`) kontratındaki `TelemetryEvent` ve `$defs.AnomalyResult` tanımlarıyla birebir uyumludur.
 
+Backend, her yeni telemetri olayını bu dedektöre verir
+([ADR-0005](../contracts/adr/0005-inline-anomaly-detection.md)).
+
+### Bilinen sınırlama
+
+Dedektör günlük döngüyü bilmez. Bağımsız simülatörde her adım 15 sanal
+dakikadır ve değerler gün içinde sürekli kayar. Anomali eklenmemiş veride de
+çok sayıda yanlış alarm üretir. Güncel sayılar için depo kökünde
+`python -m scripts.anomaly_quality` çalıştırın. SUMO koşuları 180 saniyedir ve
+sensör başına örnek azdır. Dört talep profilinin telemetrisi denendiğinde hiç
+anomali üretilmedi.
+
 ---
 
 ## 1. Algoritma ve Mimari Tasarım

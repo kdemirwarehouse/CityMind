@@ -54,8 +54,8 @@ flowchart LR
     SIM["Bağımsız sensör<br/>simülatörü"] -- "HTTP (isteğe bağlı)" --> API
     API --> REST["REST API"]
 
-    API -. "planlanan" .-> ML["ML anomali tespiti<br/>(modül hazır, bağlı değil)"]
-    ML -. "planlanan" .-> API
+    API -- "yeni olay" --> ML["ML anomali tespiti"]
+    ML -- "anomaliler" --> API
     REST -. "planlanan" .-> DASH["Harita ekranı<br/>(planlanan)"]
     SIGNAL["Akıllı sinyal kontrolü<br/>(planlanan)"] -. "planlanan" .-> RUN
 
@@ -73,8 +73,13 @@ flowchart LR
    sensör olaylarını ayrı dosyalara yazar.
 3. İsteğe bağlı [FastAPI backend](backend/README.md), [telemetri v1](contracts/telemetry_schema.json)
    olaylarını doğrular, sınırlı bellekte tutar ve REST API üzerinden sunar.
-   [ML modülü](ml/README.md) kayan pencerede Z-skoru ve MAD ile anomali tespiti yapar,
-   ancak henüz backend’e bağlı değildir.
+   Her yeni olay [ML modülünden](ml/README.md) geçer. Kayan pencerede Z-skoru ve
+   MAD ile bulunan anomaliler `GET /api/v1/anomalies` ucunda görünür
+   ([ADR-0005](contracts/adr/0005-inline-anomaly-detection.md)).
+
+   **Uyarı:** dedektör şu an çok yanlış alarm veriyor. Bağımsız simülatörün
+   sentetik verisinde anomali eklenmese de olayların yaklaşık dörtte biri
+   işaretleniyor (`python -m scripts.anomaly_quality`).
 
 [Bağımsız sensör simülatörü](simulator/README.md) trafik, hava kalitesi ve
 enerji olayları üretir. Bu prototipi SUMO olmadan kullanmak için sanal
