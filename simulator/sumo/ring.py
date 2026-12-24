@@ -32,6 +32,8 @@ PASSENGER_WINDOW = (1800, 3600)
 PASSENGER_EVERY_S = 10
 # Bu kadar kesintisiz duran otobüs kilitlenmiş sayılır.
 STUCK_AFTER_S = 600
+# Yakın kavşaklarda uzun araçlar karşılıklı yol bekleyip kilitlenebilir (ADR-0010).
+IGNORE_BLOCKER_S = 60
 CAPACITY = 80
 DWELL_S = 20
 LINE = "ring"
@@ -126,7 +128,7 @@ def simulate(scenario: Scenario, plan: dict, cars: Path, lights: list[str], meth
     command = [
         binary, "--net-file", str(scenario.network), "--additional-files", str(stops),
         "--route-files", f"{cars},{line}", "--seed", str(scenario.run.seed),
-        "--time-to-teleport", "-1", "--collision.action", "warn", "--no-step-log", "--no-warnings",
+        "--time-to-teleport", "-1", "--ignore-junction-blocker", str(IGNORE_BLOCKER_S), "--collision.action", "warn", "--no-step-log", "--no-warnings",
         "--tripinfo-output", str(trips), "--tripinfo-output.write-unfinished", "true",
     ]
     if method == "sabit":
@@ -174,6 +176,7 @@ def run_ring(scenario: Scenario, output: Path, plan: dict, lights: list[str],
     results = {
         "net_sha256": digest, "duration_seconds": scenario.run.duration_seconds,
         "passenger_every_s": PASSENGER_EVERY_S, "capacity": CAPACITY,
+        "ignore_junction_blocker_s": IGNORE_BLOCKER_S,
         "route": {"length_m": plan["length_m"], "stops": [s["name"] for s in plan["stops"]]},
         "runs": runs,
     }
