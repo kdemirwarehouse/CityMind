@@ -2,3 +2,5 @@
 
 - **Sağlık kontrolü:** Temiz sanal ortamda 150 Python ve 3 Node testi geçti; denenen README komutları çalıştı, kod düzeltmesi gerekmedi. Uzun koşular (`train`, `compare`, `ring`) 10 dakika sınırı nedeniyle denenmedi.
 - **SQLite isteğe bağlı (`CITYMIND_DB_PATH`):** Varsayılan açık olsaydı aynı simülasyon saatini kullanan eski ve yeni koşular haritada karışırdı. Gerekçe ve ayrıntı [ADR-0011](../contracts/adr/0011-sqlite-persistence.md) içinde.
+- **API anahtarı:** Yalnızca `POST` uçları korunur ve yalnız `CITYMIND_API_KEY` tanımlıysa; okuma uçları açık kalır ki harita ekranı ayarsız çalışsın. Anahtar `X-API-Key` başlığında sabit süreli karşılaştırılır.
+- **CORS:** Varsayılan `*` yerine her porttaki `localhost`, `127.0.0.1` ve `[::1]`; başka adres gerekiyorsa `CITYMIND_CORS_ORIGINS` ile verilir.

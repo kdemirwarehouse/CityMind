@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, Query, Request, status
+from fastapi import Depends, FastAPI, Header, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -70,9 +71,19 @@ def _parse_int_env(var_name: str, default: int) -> int:
 
 def _parse_cors_origins() -> list[str]:
     """`CITYMIND_CORS_ORIGINS` ortam değişkeninden izin verilen origin listesini çözümler."""
-    raw = os.getenv("CITYMIND_CORS_ORIGINS", "*")
-    origins = [item.strip() for item in raw.split(",") if item.strip()]
-    return origins or ["*"]
+    raw = os.getenv("CITYMIND_CORS_ORIGINS", "")
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+# CITYMIND_CORS_ORIGINS verilmezse yalnızca bu bilgisayardaki adresler (her port) izinlidir.
+LOCAL_ORIGIN_REGEX = r"https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?"
+
+
+def _require_api_key(x_api_key: Annotated[str | None, Header()] = None) -> None:
+    """`CITYMIND_API_KEY` tanımlıysa yazma isteklerinde `X-API-Key` başlığını zorunlu kılar."""
+    expected = os.getenv("CITYMIND_API_KEY")
+    if expected and not hmac.compare_digest((x_api_key or "").encode(), expected.encode()):
+        raise StarletteHTTPException(status.HTTP_401_UNAUTHORIZED, "Geçerli bir X-API-Key başlığı gerekli.")
 
 
 def _sanitize_validation_errors(errors: list[Any]) -> list[dict[str, Any]]:
@@ -99,6 +110,7 @@ def _http_status_to_error_code(status_code: int) -> str:
     """HTTP durum kodunu standart kontrat hata koduna eşler."""
     mapping = {
         status.HTTP_400_BAD_REQUEST: "BAD_REQUEST",
+        status.HTTP_401_UNAUTHORIZED: "UNAUTHORIZED",
         status.HTTP_404_NOT_FOUND: "NOT_FOUND",
         status.HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
         status.HTTP_413_CONTENT_TOO_LARGE: "PAYLOAD_TOO_LARGE",
@@ -165,7 +177,8 @@ def create_app(
     application.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
-        allow_credentials="*" not in allowed_origins,
+        allow_origin_regex=None if allowed_origins else LOCAL_ORIGIN_REGEX,
+        allow_credentials=bool(allowed_origins) and "*" not in allowed_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -260,6 +273,7 @@ def create_app(
         response_model=IngestResponse,
         status_code=status.HTTP_201_CREATED,
         tags=["telemetry"],
+        dependencies=[Depends(_require_api_key)],
         summary="Tekil telemetri olayını doğrular ve saklar",
     )
     def ingest_telemetry(event: TelemetryEvent) -> IngestResponse:
@@ -278,6 +292,7 @@ def create_app(
         response_model=IngestResponse,
         status_code=status.HTTP_201_CREATED,
         tags=["telemetry"],
+        dependencies=[Depends(_require_api_key)],
         summary="Toplu telemetri olaylarını (1..500) doğrular ve saklar",
     )
     def ingest_telemetry_batch(batch: TelemetryBatchRequest) -> IngestResponse:
@@ -401,6 +416,7 @@ def create_app(
         response_model=AnomalyRecord,
         status_code=status.HTTP_201_CREATED,
         tags=["anomalies"],
+        dependencies=[Depends(_require_api_key)],
         summary="ML modülü tarafından üretilen anomali sonucunu kaydeder",
     )
     def ingest_anomaly(record: AnomalyRecord) -> AnomalyRecord:
