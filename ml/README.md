@@ -83,11 +83,11 @@ for i in range(12):
         {
             "schema_version": "1.0.0",
             "event_id": f"00000000-0000-4000-8000-{i:012d}",
-            "sensor_id": "air-besiktas-03",
-            "zone_id": "zone-besiktas",
+            "sensor_id": "air-muhendislik-03",
+            "zone_id": "zone-muhendislik",
             "sensor_type": "air_quality",
             "timestamp": "2026-12-20T09:00:00Z",
-            "location": {"lat": 41.0422, "lon": 29.0067},
+            "location": {"lat": 38.6763, "lon": 39.1918},
             "metrics": {"pm25_ug_m3": 24.0 + (i % 3) * 0.5, "co2_ppm": 420.0, "aqi": 68},
             "is_injected_anomaly": False,
         }
@@ -98,11 +98,11 @@ results = detector.evaluate_event(
     {
         "schema_version": "1.0.0",
         "event_id": "22222222-2222-4222-8222-222222222222",
-        "sensor_id": "air-besiktas-03",
-        "zone_id": "zone-besiktas",
+        "sensor_id": "air-muhendislik-03",
+        "zone_id": "zone-muhendislik",
         "sensor_type": "air_quality",
         "timestamp": "2026-12-20T09:05:00Z",
-        "location": {"lat": 41.0422, "lon": 29.0067},
+        "location": {"lat": 38.6763, "lon": 39.1918},
         "metrics": {"pm25_ug_m3": 145.0, "co2_ppm": 421.0, "aqi": 210},
         "is_injected_anomaly": True,
     }
