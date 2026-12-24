@@ -40,6 +40,10 @@ def test_waiting_includes_passengers_who_never_board(sumo_dir):
     assert result["mean_wait_s"] == (10 + 799) / 2
     assert result["boarded"] == result["completed"] == 1
     assert result["buses_needed"] == 2 and result["car_mean_waiting_s"] == 4
+    assert result["stuck_buses"] == 0
+    trips.write_text('<tripinfos><tripinfo id="ring-0" arrival="-1" duration="900" waitingTime="700" '
+                     'stopTime="200"/></tripinfos>', encoding="utf-8")
+    assert measure(trips, [(100, 0, 1)], 1000, 300)["stuck_buses"] == 1
 
 
 sumo = pytest.importorskip("sumo")

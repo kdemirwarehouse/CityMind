@@ -101,7 +101,7 @@ def measure(trips: Path, demand: list[tuple], duration_s: int, headway_s: int) -
     tour = fsum(tours) / len(tours) if tours else None
     stuck = sum(
         v.get("id").startswith(f"{LINE}-") and float(v.get("arrival")) < 0
-        and float(v.get("waitingTime")) - float(v.get("stopTime", 0)) > STUCK_AFTER_S
+        and float(v.get("waitingTime")) > STUCK_AFTER_S  # durak beklemesi dahil degğil
         for v in vehicles
     )
     return {
