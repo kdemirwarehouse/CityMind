@@ -18,3 +18,8 @@ def test_summary_averages_seeds_and_keeps_worst_fleet_size():
     entry = summary[10]["sabit"]
     assert entry["mean_wait_s"] == 300 and entry["buses_needed"] == 4 and entry["seeds"] == 2
     assert "| 10 dk'da bir | Sabit süreli | 5.0 | 10.0 | 30.0 | 4 |" in ring_report.table(summary)
+
+
+def test_overlapping_stop_numbers_share_one_label():
+    labels = ring_report.merge_labels([(0, 0), (500, 0), (10, 0)])
+    assert [label for _, label in labels] == ["1·3", "2"]
