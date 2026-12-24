@@ -1,0 +1,16 @@
+{
+  "scenario_id": "firat-signals",
+  "zone_id": "firat-elazig",
+  "network": "build/firat-v2/map.net.xml",
+  "run": {
+    "seed": 1,
+    "start_utc": "2026-12-22T09:00:00Z",
+    "step_seconds": 1,
+    "duration_seconds": 900
+  },
+  "sample_seconds": 10,
+  "demand": {
+    "profile": "morning",
+    "pattern": "arterial"
+  }
+}
