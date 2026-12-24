@@ -1,0 +1,49 @@
+{
+  "uyari": "Trafik talebi sentetiktir; gözlenen kampüs trafiğini göstermez.",
+  "atif": "© OpenStreetMap contributors",
+  "seed": 42,
+  "sumo_version": "SUMO 1.29.0",
+  "net_sha256": "827c719e238165dea2412611c4bdd5445513615893929aa1761be1dca9c7c0fd",
+  "profiller": {
+    "low": {
+      "duration_seconds": 180,
+      "planned_trips": 15,
+      "arrived_vehicles": 12,
+      "unfinished_trips": 3,
+      "max_active_vehicles": 4,
+      "max_queue_vehicles": 0,
+      "max_avg_waiting_seconds": 0.0,
+      "routes_through_signals": 0
+    },
+    "normal": {
+      "duration_seconds": 180,
+      "planned_trips": 30,
+      "arrived_vehicles": 22,
+      "unfinished_trips": 8,
+      "max_active_vehicles": 9,
+      "max_queue_vehicles": 0,
+      "max_avg_waiting_seconds": 0.0,
+      "routes_through_signals": 0
+    },
+    "evening": {
+      "duration_seconds": 180,
+      "planned_trips": 60,
+      "arrived_vehicles": 47,
+      "unfinished_trips": 13,
+      "max_active_vehicles": 17,
+      "max_queue_vehicles": 0,
+      "max_avg_waiting_seconds": 0.0,
+      "routes_through_signals": 0
+    },
+    "morning": {
+      "duration_seconds": 180,
+      "planned_trips": 90,
+      "arrived_vehicles": 72,
+      "unfinished_trips": 18,
+      "max_active_vehicles": 24,
+      "max_queue_vehicles": 0,
+      "max_avg_waiting_seconds": 0.0,
+      "routes_through_signals": 0
+    }
+  }
+}
