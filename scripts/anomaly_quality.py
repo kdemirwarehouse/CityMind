@@ -8,7 +8,8 @@ from backend.store import TelemetryStore
 from simulator.config import SimulationConfig
 from simulator.generators import TelemetrySimulator
 
-SEEDS = (1, 2, 3, 4, 5)
+# Dedektör ayarları tohum 1 ve 2 ile seçildi (ADR-0006); ölçüm başka tohumlarla yapılır.
+SEEDS = (11, 12, 13, 14, 15)
 TICKS = 96  # 15 dakikalık sanal adımlarla bir gün
 
 

@@ -2,8 +2,7 @@
 
 Her `(sensor_id, metric_name)` çifti için sınırlı kayan pencere (`collections.deque`)
 tutar; soğuk başlangıç koruması, sayısal güvenlik (`None`/`NaN`/`Inf`), hibrit
-Z-score + MAD (Median Absolute Deviation) skorlaması ve taban penceresi zehirlenme
-koruması sağlar.
+eğilimden sapma skoru (ADR-0006) ve taban penceresi zehirlenme koruması sağlar.
 """
 
 from __future__ import annotations
@@ -33,8 +32,7 @@ _INVALID_ID_CHARS_RE = re.compile(r"[^A-Za-z0-9._:-]+")
 
 # Standart normal dağılım için tutarlı ölçek katsayıları
 _MAD_CONSISTENCY_SCALE = 1.4826
-_IQR_CONSISTENCY_SCALE = 0.7413
-_EPSILON = 1e-9
+_MIN_SCALE = 1e-3
 
 _METRIC_TO_SENSOR_TYPE: dict[str, SensorType] = {
     "congestion_index": "traffic",
@@ -55,10 +53,12 @@ class StreamingAnomalyDetector:
     def __init__(self, config: DetectorConfig | None = None) -> None:
         self.config: DetectorConfig = config if config is not None else DetectorConfig()
         self._windows: dict[tuple[str, str], deque[float]] = {}
+        self._streaks: dict[tuple[str, str], list[float]] = {}
 
     def reset(self) -> None:
         """Tüm `(sensor_id, metric_name)` kayan pencerelerini temizler."""
         self._windows.clear()
+        self._streaks.clear()
 
     def get_window_values(self, sensor_id: str, metric_name: str) -> list[float]:
         """Belirtilen `(sensor_id, metric_name)` penceresindeki mevcut örneklerin kopyasını döndürür."""
@@ -129,7 +129,9 @@ class StreamingAnomalyDetector:
         if window is None:
             window = deque(maxlen=self.config.window_size)
             if len(self._windows) >= self.config.max_series:
-                del self._windows[next(iter(self._windows))]
+                oldest = next(iter(self._windows))
+                del self._windows[oldest]
+                self._streaks.pop(oldest, None)
         else:
             del self._windows[key]
         # Sözlük sırası son güncellemeyi izler; ilk anahtar en uzun süredir sessiz olandır.
@@ -176,38 +178,30 @@ class StreamingAnomalyDetector:
                 detected_at=detected_at,
             )
 
-        # Sızıntısız (causal) taban istatistikleri: yeni değer eklenmeden önceki pencere kullanılır
-        samples = np.asarray(window, dtype=np.float64)
-        mean = float(np.mean(samples))
-        std = float(np.std(samples, ddof=1))
-        median = float(np.median(samples))
-        mad = float(np.median(np.abs(samples - median)))
-        q25, q75 = np.percentile(samples, [25.0, 75.0])
-        iqr = float(q75 - q25)
+        # Sızıntısız (causal) beklenti: yeni değer pencereye girmeden hesaplanır (ADR-0006)
+        expected, scale = self._fit_trend(window)
+        score = abs(parsed_value - expected) / scale
+        is_anomaly = score >= self.config.threshold
 
-        score, is_anomaly, method = self._compute_hybrid_score(
-            samples=samples,
-            value=parsed_value,
-            mean=mean,
-            std=std,
-            median=median,
-            mad=mad,
-            iqr=iqr,
-        )
-
-        # Pencere zehirlenme koruması: anomali olarak işaretlenen aşırı değerler taban penceresine eklenmez
-        if not is_anomaly:
+        # Anomaliler eğilimi bozmasın diye pencereye eklenmez. Art arda sürerse
+        # serinin yeni bir düzeye geçtiği kabul edilir.
+        if is_anomaly:
+            streak = self._streaks.setdefault(key, [])
+            streak.append(parsed_value)
+            if len(streak) >= self.config.reset_after:
+                window.clear()
+                window.extend(streak)
+                del self._streaks[key]
+        else:
+            self._streaks.pop(key, None)
             window.append(parsed_value)
 
         severity = self._map_severity(score=score, is_anomaly=is_anomaly)
-        reason = self._build_reason(
-            value=parsed_value,
-            mean=mean,
-            median=median,
-            score=score,
-            is_anomaly=is_anomaly,
-            method=method,
-        )
+        if is_anomaly:
+            direction = "Ani yükseliş" if parsed_value > expected else "Ani düşüş"
+            reason = f"{direction} tespit edildi (skor={score:.2f}, beklenen={expected:.2f})"
+        else:
+            reason = f"Normal aralıkta gözlem (skor={score:.2f}, beklenen={expected:.2f})"
 
         return AnomalyResult(
             event_id=event_id,
@@ -216,7 +210,7 @@ class StreamingAnomalyDetector:
             sensor_type=sensor_type,
             metric_name=metric_name,
             value=parsed_value,
-            baseline_mean=round(mean, 4),
+            baseline_mean=round(expected, 4),
             score=round(score, 4),
             is_anomaly=is_anomaly,
             severity=severity,
@@ -224,68 +218,22 @@ class StreamingAnomalyDetector:
             detected_at=detected_at,
         )
 
-    def _compute_hybrid_score(
-        self,
-        *,
-        samples: np.ndarray,
-        value: float,
-        mean: float,
-        std: float,
-        median: float,
-        mad: float,
-        iqr: float,
-    ) -> tuple[float, bool, str]:
-        """Kayan Z-skoru ve sıfır varyans / aykırı değer baskınlığında MAD hibrit skorunu hesaplar."""
-        zero_var_floor = max(abs(median) * 0.02, 1e-3)
-
-        # 1. Durum: Sıfır varyanslı (sabit) pencere -> MAD / ölçek tabanlı fallback
-        if std <= _EPSILON:
-            diff = abs(value - median)
-            if diff <= _EPSILON:
-                return 0.0, False, "mad"
-            mad_score = diff / zero_var_floor
-            return mad_score, mad_score >= self.config.mad_threshold, "mad"
-
-        # 2. Durum: Varyanslı pencere -> Z-score + dayanıklı MAD ölçeği
-        z_score = abs(value - mean) / std
-
-        if mad > _EPSILON:
-            raw_robust_sigma = _MAD_CONSISTENCY_SCALE * mad
-        elif iqr > _EPSILON:
-            raw_robust_sigma = _IQR_CONSISTENCY_SCALE * iqr
-        else:
-            raw_robust_sigma = zero_var_floor
-
-        # Pencerede aykırı değer baskınlığı olması için hem pencere içinde medyandan aşırı
-        # sapan kirletici örnek(ler) bulunmalı hem de std dayanıklı ölçeğe göre şişmiş olmalıdır.
-        max_window_deviation = float(np.max(np.abs(samples - median)))
-        has_window_contaminant = max_window_deviation >= (self.config.mad_threshold * raw_robust_sigma)
-        outlier_dominated = has_window_contaminant and (std > (2.0 * raw_robust_sigma))
-
-        if outlier_dominated:
-            effective_robust_sigma = max(raw_robust_sigma, zero_var_floor * 0.1, 1e-6)
-        else:
-            # Temiz pencerede küçük örneklem MAD daralmasının yanlış alarm üretmesini engeller
-            effective_robust_sigma = max(raw_robust_sigma, std)
-
-        mad_score = abs(value - median) / effective_robust_sigma
-
-        z_triggered = z_score >= self.config.z_threshold
-        mad_triggered = mad_score >= self.config.mad_threshold
-        is_anomaly = z_triggered or mad_triggered
-
-        if outlier_dominated:
-            if mad_triggered and (not z_triggered or mad_score >= z_score):
-                return mad_score, True, "mad"
-            if z_triggered:
-                return z_score, True, "z"
-            return mad_score, False, "mad"
-
-        if z_triggered:
-            return z_score, True, "z"
-        if mad_triggered:
-            return mad_score, True, "mad"
-        return z_score, False, "z"
+    def _fit_trend(self, window: deque[float]) -> tuple[float, float]:
+        """Pencereye doğru uydurur; sıradaki beklenen değeri ve sapma ölçeğini döndürür."""
+        samples = np.asarray(window, dtype=np.float64)
+        steps = np.arange(len(samples), dtype=np.float64)
+        centered = steps - steps.mean()
+        slope = float(centered @ (samples - samples.mean()) / (centered @ centered))
+        fitted = samples.mean() + slope * centered
+        expected = float(samples.mean() + slope * (len(samples) - steps.mean()))
+        residuals = samples - fitted
+        mad = float(np.median(np.abs(residuals - np.median(residuals))))
+        scale = max(
+            _MAD_CONSISTENCY_SCALE * mad,
+            self.config.relative_floor * abs(float(np.median(samples))),
+            _MIN_SCALE,
+        )
+        return expected, scale
 
     def _map_severity(self, *, score: float, is_anomaly: bool) -> Severity:
         """Skoru kontrat uyumlu önem derecesine ('none' | 'low' | 'medium' | 'high' | 'critical') eşler."""
@@ -300,31 +248,6 @@ class StreamingAnomalyDetector:
         if score >= thresholds["medium"]:
             return "medium"
         return "low"
-
-    @staticmethod
-    def _build_reason(
-        *,
-        value: float,
-        mean: float,
-        median: float,
-        score: float,
-        is_anomaly: bool,
-        method: str,
-    ) -> str:
-        """İnsan tarafından okunabilir Türkçe analiz gerekçesi üretir."""
-        if is_anomaly:
-            reference = median if method == "mad" else mean
-            direction = "Ani yükseliş" if value >= reference else "Ani düşüş"
-            if method == "mad":
-                return (
-                    f"{direction} tespit edildi "
-                    f"(MAD skoru={score:.2f}, medyan={median:.2f}, taban={mean:.2f})"
-                )
-            return f"{direction} tespit edildi (z={score:.2f}, taban={mean:.2f})"
-
-        if method == "mad":
-            return f"Normal aralıkta gözlem (MAD skoru={score:.2f}, taban={mean:.2f})"
-        return f"Normal aralıkta gözlem (z={score:.2f}, taban={mean:.2f})"
 
     @staticmethod
     def _parse_numeric_value(raw_value: Any) -> tuple[float | None, str | None]:

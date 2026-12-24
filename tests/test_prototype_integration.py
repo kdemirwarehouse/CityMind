@@ -325,8 +325,6 @@ def test_ml_detector_warmup_normal_spike_nan_inf_and_backend_anomaly_ingest(
     detector_cfg = DetectorConfig(
         window_size=30,
         min_samples=10,
-        z_threshold=3.0,
-        mad_threshold=3.5,
     )
     detector = StreamingAnomalyDetector(config=detector_cfg)
 
