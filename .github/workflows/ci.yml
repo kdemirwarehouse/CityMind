@@ -84,6 +84,9 @@ jobs:
           python -m simulator.main --ticks 2 --interval 0 --seed 42 > /dev/null
           python -m ml.demo > /dev/null
 
+      - name: Harita ekranı hesaplarını doğrula
+        run: node --test tests/dashboard_logic.test.js
+
       - name: Run integration and unit tests
         run: python -m pytest -v tests/
 
