@@ -136,6 +136,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         data = json.loads(args.results.read_text(encoding="utf-8"))
+        stuck = sum(r["stuck_buses"] > 0 for r in data["runs"])
+        if stuck:
+            raise ValueError(f"{stuck} koşuda otobüs kilitlenmiş; sonuçlar yayımlanmaz.")
         summary = summarize(data["runs"])
         seeds = next(iter(next(iter(summary.values())).values()))["seeds"]
         args.images.mkdir(parents=True, exist_ok=True)
