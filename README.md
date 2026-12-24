@@ -69,6 +69,44 @@ python -m simulator.sumo.compare
 python -m scripts.signal_report
 ```
 
+### Kampüs ring hattı
+
+**Ring ne sıklıkla kalkarsa yolcu ne kadar bekler?** Modellenen turda bekleme,
+sefer aralığının yaklaşık yarısıdır. Sık sefer beklemeyi kısaltır ama daha çok
+araç ister. **Işık yöntemi ring süresini ve yolcu beklemesini değiştirmedi**;
+yalnızca diğer araçların beklemesini azalttı.
+
+![Modellenen kampüs ring güzergâhı ve durakları](docs/images/ring-hatti.png)
+
+![Sefer sıklığına göre yolcu beklemesi, tur süresi ve diğer araçların beklemesi](docs/images/ring-sonuclari.png)
+
+<!-- ring-tablosu:basla -->
+| Sefer sıklığı | Işık | Durakta bekleme (dk) | Araçta süre (dk) | Ring turu (dk) | Gereken araç |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 5 dk'da bir | Sabit süreli | 2.5 | 10.2 | 30.0 | 7 |
+| 5 dk'da bir | Kuyruğa göre | 2.5 | 10.2 | 30.0 | 7 |
+| 10 dk'da bir | Sabit süreli | 5.0 | 10.5 | 30.4 | 4 |
+| 10 dk'da bir | Kuyruğa göre | 5.0 | 10.5 | 30.4 | 4 |
+| 15 dk'da bir | Sabit süreli | 7.6 | 10.4 | 30.2 | 3 |
+| 15 dk'da bir | Kuyruğa göre | 7.6 | 10.4 | 30.2 | 3 |
+<!-- ring-tablosu:bitir -->
+
+10 tohum ortalaması; "gereken araç" tohumlar arasındaki en büyük değerdir.
+
+- **Gerçek olan:** durak adları ve konumları (© OpenStreetMap contributors),
+  durak sırası ([2024 tarihli haber](https://www.elazigfirat.com/haber/19452482/elazig-firat-universitesi-otobus-saatleri-ve-guzergahi-ne-sekilde)).
+- **Varsayım:** sefer sıklığı, yolcu sayısı (10 saniyede bir), kapasite (80),
+  trafik ve duraklar arası yol. Resmi güzergâh ve tarife bulunamadı.
+- İlk denemelerde otobüsler simülasyonda kilitlendi; o sonuçlar kullanılmadı.
+  Yapılan iki düzeltme [ADR-0010](contracts/adr/0010-campus-ring-line.md) içindedir.
+
+Yeniden üretmek için (bilgisayara göre 40 dakika veya daha uzun sürebilir):
+
+```sh
+python -m simulator.sumo.ring
+python -m scripts.ring_report
+```
+
 ### Harita ekranı
 
 ![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](docs/images/dashboard.png)
@@ -292,7 +330,7 @@ python -m pytest -v tests/test_traffic_e2e.py
 
 ## Yol haritası
 
-Gelecek aşamalarda kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
+Gelecek aşamalarda gerçek ring tarifesi ve yolcu sayımı, 3B görüntüleme ve yeniden
 oynatma (replay) hedefleniyor.
 
 ## Harita verisi

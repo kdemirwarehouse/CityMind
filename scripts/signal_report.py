@@ -106,15 +106,15 @@ def plot(runs: list[dict], summary: dict, caption: str, target: Path) -> None:
     _save(fig, target)
 
 
-def update_readme(readme: Path, content: str) -> None:
+def update_readme(readme: Path, content: str, start: str = START, end_marker: str = END) -> None:
     raw = readme.read_bytes()
     text = raw.decode("utf-8")
     newline = "\r\n" if "\r\n" in text else "\n"
-    head, separator, rest = text.partition(START)
-    _, end, tail = rest.partition(END)
+    head, separator, rest = text.partition(start)
+    _, end, tail = rest.partition(end_marker)
     if not separator or not end:
         raise ValueError(f"{readme} içinde tablo işaretleri yok.")
-    block = f"{START}\n{content}\n{END}".replace("\n", newline)
+    block = f"{start}\n{content}\n{end_marker}".replace("\n", newline)
     readme.write_bytes((head + block + tail).encode("utf-8"))
 
 
