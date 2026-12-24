@@ -6,6 +6,7 @@ COPY requirements*.txt ./
 FROM base AS prepare
 RUN pip install --no-cache-dir -r requirements-sumo.txt
 COPY simulator ./simulator
+COPY contracts ./contracts
 
 # Backend ve harita ekranı.
 FROM base AS backend
