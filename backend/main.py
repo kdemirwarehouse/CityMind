@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import logging
 import os
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend import __version__
@@ -23,6 +25,8 @@ from backend.schemas import (
     ErrorResponse,
     HealthResponse,
     IngestResponse,
+    MapAlertsResponse,
+    MapTrafficResponse,
     SensorType,
     Severity,
     TelemetryBatchRequest,
@@ -32,6 +36,8 @@ from backend.schemas import (
     utc_now_iso,
 )
 from backend.store import TelemetryStore
+
+_ROOT = Path(__file__).resolve().parents[1]
 
 logger = logging.getLogger("citymind.backend")
 if not logger.handlers:
@@ -136,6 +142,7 @@ store = TelemetryStore(
 def create_app(
     custom_store: TelemetryStore | None = None,
     cors_origins: list[str] | None = None,
+    roads_path: Path | None = None,
 ) -> FastAPI:
     """Yapılandırılmış CityMind FastAPI uygulama örneği oluşturur."""
     active_store = custom_store if custom_store is not None else store
@@ -150,6 +157,9 @@ def create_app(
         version=__version__,
     )
     application.state.store = active_store
+    roads = roads_path or Path(
+        os.getenv("CITYMIND_ROADS_GEOJSON") or _ROOT / "build" / "firat-v2" / "roads.geojson"
+    )
 
     application.add_middleware(
         CORSMiddleware,
@@ -402,6 +412,34 @@ def create_app(
             stored.is_anomaly,
         )
         return stored
+
+    @application.get("/api/v1/map/roads", tags=["map"], summary="Yol parçaları (GeoJSON)")
+    def get_map_roads() -> FileResponse:
+        if not roads.is_file():
+            raise StarletteHTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "Yol dosyası hazır değil. python -m simulator.sumo.geojson komutunu çalıştırın.",
+            )
+        return FileResponse(roads, media_type="application/geo+json")
+
+    @application.get("/api/v1/map/traffic", response_model=MapTrafficResponse, tags=["map"],
+                     summary="Sensör başına son trafik ölçümü ve göstergeler")
+    def get_map_traffic(
+        zone_id: Annotated[
+            str | None, Query(min_length=1, max_length=64, pattern=IDENTIFIER_PATTERN)
+        ] = None,
+        max_age_seconds: Annotated[int, Query(ge=0, le=3600)] = 30,
+    ) -> MapTrafficResponse:
+        return active_store.get_map_traffic(zone_id, max_age_seconds)
+
+    @application.get("/api/v1/map/alerts", response_model=MapAlertsResponse, tags=["map"],
+                     summary="Konumu eklenmiş anomaliler")
+    def get_map_alerts(limit: Annotated[int, Query(ge=1, le=1000)] = 100) -> MapAlertsResponse:
+        return active_store.get_map_alerts(limit)
+
+    application.mount(
+        "/dashboard", StaticFiles(directory=_ROOT / "dashboard", html=True, check_dir=False), name="dashboard"
+    )
 
     return application
 
