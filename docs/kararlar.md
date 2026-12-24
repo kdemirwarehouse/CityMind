@@ -7,3 +7,4 @@
 - **Tekrar oynatma:** Koşunun `telemetry.jsonl` dosyası tarayıcıda okunur; yeni API ucu gerekmez ve bellek sınırından etkilenmez. Karşılığında anomaliler oynatmada gösterilmez.
 - **Docker:** Yol dosyası depoda olmadığı için compose içinde tek seferlik `prepare` servisi onu üretir; backend imajı SUMO içermez. Port yalnız `127.0.0.1`e açılır. 2026-12-25 01:39da Windows Docker Desktop üzerinde temiz bir kopyadan 8010 portunda denendi (8000 doluydu): harita ve yollar 200 döndü, kayıt yeniden başlatmadan sonra korundu.
 - **Lisans:** Kod MIT; telif sahibi commit kimliği `kdemirwarehouse`. ODbL notu, lisans dosyasının standart kalması için ayrı `NOTICE.md` içinde.
+- **README düzeni:** Sonuçlar `docs/sonuclar.md`, mimari ve komutlar `docs/kullanim.md` içine taşındı; rapor betikleri tabloları artık `docs/sonuclar.md` dosyasına yazar.

@@ -1,0 +1,154 @@
+# Sonuçlar ve görseller
+
+[← README](../README.md)
+
+## Ana soru
+
+**Ana soru:** Fırat kampüsü çevresinde trafik ışıklarını daha akıllı
+yönetirsek bekleme süresi azalır mı?
+
+**Simülasyondaki cevap: evet.** Kuyruğa göre değişen ışık, sabit süreli ışığa
+kıyasla dört talep profilinin hepsinde ortalama beklemeyi azalttı. Bu, sahada
+da aynı sonucun alınacağını göstermez: talep sentetiktir ve sabit süreler
+gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
+
+**Pekiştirmeli öğrenme (RL) basit kuraldan iyi olmadı.** RL de sabit süreliyi
+geçti, ancak dört profilin hepsinde ortalama beklemesi kuyruk kuralından
+yüksek kaldı.
+
+### Işık kontrolü karşılaştırması
+
+![Sabit süreli, kuyruğa göre ve RL ile ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](images/sinyal-karsilastirma.png)
+
+10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
+**Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
+<!-- sinyal-tablosu:basla -->
+| Profil | Yöntem | Bekleme (s) | Duran araç | Varan | Yarım kalan |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `low` | Sabit süreli | 13.3 | 1.1 | 50.9 | 24.1 |
+| `low` | Kuyruğa göre | 5.3 (-60%) | 0.5 (-59%) | 51.6 (+1%) | 23.4 (-3%) |
+| `low` | Pekiştirmeli öğrenme | 5.6 (-58%) | 0.5 (-58%) | 51.4 (+1%) | 23.6 (-2%) |
+| `normal` | Sabit süreli | 13.8 | 2.3 | 102.4 | 47.6 |
+| `normal` | Kuyruğa göre | 5.0 (-64%) | 0.8 (-63%) | 104.2 (+2%) | 45.8 (-4%) |
+| `normal` | Pekiştirmeli öğrenme | 5.3 (-62%) | 0.9 (-61%) | 103.9 (+1%) | 46.1 (-3%) |
+| `evening` | Sabit süreli | 15.2 | 5.1 | 202.0 | 98.0 |
+| `evening` | Kuyruğa göre | 5.1 (-67%) | 1.7 (-66%) | 207.9 (+3%) | 92.1 (-6%) |
+| `evening` | Pekiştirmeli öğrenme | 6.4 (-58%) | 2.1 (-58%) | 207.5 (+3%) | 92.5 (-6%) |
+| `morning` | Sabit süreli | 18.1 | 9.1 | 296.3 | 153.7 |
+| `morning` | Kuyruğa göre | 9.1 (-50%) | 4.6 (-50%) | 302.0 (+2%) | 148.0 (-4%) |
+| `morning` | Pekiştirmeli öğrenme | 9.6 (-47%) | 4.8 (-47%) | 301.1 (+2%) | 148.9 (-3%) |
+<!-- sinyal-tablosu:bitir -->
+
+Dikkat edilmesi gerekenler:
+
+- `morning` profilinde kural ve RL, sabit süreliye göre 10 tohumun 8'inde daha
+  iyi, 2'sinde daha kötüdür.
+- RL, tohum tohum bakıldığında kuyruk kuralını `low` profilinde 10 tohumun
+  1'inde, `normal` ve `evening` profillerinde 2'sinde geçti; `morning`
+  profilinde hiçbirinde geçemedi.
+- RL tablosu bir kez, önceden sabitlenen ayarlarla 120 koşuda eğitildi
+  (tohum 101-220). Sonuç görüldükten sonra ayar değiştirilmedi
+  ([ADR-0009](../contracts/adr/0009-rl-signal-control.md)).
+- Varan araç sayısındaki artış küçüktür. 900 saniye sonunda yolda olan
+  araçlar "yarım kalan" sayılır.
+- Kural 10 s en az yeşil ve 6 s sarı süresini korur. Yaya fazı modellenmedi.
+- Işıkların varlığı OSM kaydına dayanır, [sahada doğrulanmadı](asama-3-kavsak-listesi.md).
+
+Yöntem ve sabitlenen ölçüm düzeni [ADR-0008](../contracts/adr/0008-signal-control-comparison.md)
+içindedir. Yeniden üretmek için (ilk komut yalnızca tabloyu baştan eğitmek
+istenirse gerekir):
+
+```sh
+python -m simulator.sumo.train
+python -m simulator.sumo.compare
+python -m scripts.signal_report
+```
+
+### Kampüs ring hattı
+
+**Ring ne sıklıkla kalkarsa yolcu ne kadar bekler?** Modellenen turda bekleme,
+sefer aralığının yaklaşık yarısıdır. Sık sefer beklemeyi kısaltır ama daha çok
+araç ister. **Işık yöntemi ring süresini ve yolcu beklemesini değiştirmedi**;
+yalnızca diğer araçların beklemesini azalttı.
+
+![Modellenen kampüs ring güzergâhı ve durakları](images/ring-hatti.png)
+
+![Sefer sıklığına göre yolcu beklemesi, tur süresi ve diğer araçların beklemesi](images/ring-sonuclari.png)
+
+<!-- ring-tablosu:basla -->
+| Sefer sıklığı | Işık | Durakta bekleme (dk) | Araçta süre (dk) | Ring turu (dk) | Gereken araç |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 5 dk'da bir | Sabit süreli | 2.5 | 10.2 | 30.0 | 7 |
+| 5 dk'da bir | Kuyruğa göre | 2.5 | 10.2 | 30.0 | 7 |
+| 10 dk'da bir | Sabit süreli | 5.0 | 10.5 | 30.4 | 4 |
+| 10 dk'da bir | Kuyruğa göre | 5.0 | 10.5 | 30.4 | 4 |
+| 15 dk'da bir | Sabit süreli | 7.6 | 10.4 | 30.2 | 3 |
+| 15 dk'da bir | Kuyruğa göre | 7.6 | 10.4 | 30.2 | 3 |
+<!-- ring-tablosu:bitir -->
+
+10 tohum ortalaması; "gereken araç" tohumlar arasındaki en büyük değerdir.
+
+- **Gerçek olan:** durak adları ve konumları (© OpenStreetMap contributors),
+  durak sırası ([2024 tarihli haber](https://www.elazigfirat.com/haber/19452482/elazig-firat-universitesi-otobus-saatleri-ve-guzergahi-ne-sekilde)).
+- **Varsayım:** sefer sıklığı, yolcu sayısı (10 saniyede bir), kapasite (80),
+  trafik ve duraklar arası yol. Resmi güzergâh ve tarife bulunamadı.
+- İlk denemelerde otobüsler simülasyonda kilitlendi; o sonuçlar kullanılmadı.
+  Yapılan iki düzeltme [ADR-0010](../contracts/adr/0010-campus-ring-line.md) içindedir.
+
+Yeniden üretmek için (bilgisayara göre 40 dakika veya daha uzun sürebilir):
+
+```sh
+python -m simulator.sumo.ring
+python -m scripts.ring_report
+```
+
+### Harita ekranı
+
+![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](images/dashboard.png)
+
+`morning` profilli gerçek bir koşunun son anı (tohum 42). **Trafik talebi
+sentetiktir.** Bu koşuda anomali uyarısı çıkmadı. © OpenStreetMap contributors.
+Çalıştırma adımları [ekran belgesindedir](../dashboard/README.md).
+
+### Tekrar oynatma
+
+![Zaman çubuğuyla tekrar oynatılan koşunun harita ekranı](images/tekrar-oynatma.png)
+
+`morning` profilli, ana yollar arası (`arterial`) talepli 900 saniyelik gerçek bir
+SUMO koşusunun 90 örneğinden 71.'si (tohum 42). **Trafik talebi sentetiktir.**
+© OpenStreetMap contributors. Kullanımı [ekran belgesindedir](../dashboard/README.md).
+
+### Yol ağı ve ışıklar
+
+![Fırat Üniversitesi çevresindeki yol ağı ve trafik ışıkları](images/harita.png)
+
+© OpenStreetMap contributors. Işıklı noktaların kimlikleri
+[sinyaller.json](images/sinyaller.json) dosyasındadır. Konumlar sahada
+doğrulanmadı. Ayrıntılar [pilot raporunda](firat-pilot.md).
+
+![sumo-gui: kuyruk kuralıyla yönetilen kavşak grubu](images/sumo-gui.png)
+
+`sumo-gui` görüntüsü: kuyruk kuralıyla yönetilen C grubu (K8–K10) çevresi.
+Kırmızı ve yeşil çizgiler ışıkların o anki durumudur; araçlar 3 kat büyük
+çizilmiştir. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Yeniden almak için (masaüstü oturumu gerekir): `python -m scripts.gui_snapshot`.
+
+### Dört talep profili
+
+![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](images/profiller.png)
+
+**Trafik talebi sentetiktir.** Bu bölüm kısa yolculuklu eski talep modelini
+(`local`) gösterir. Araç sayısı profille birlikte artıyor, ancak
+**kuyruk ve bekleme bütün örneklerde sıfır.** Bu, kampüs çevresinde bekleme
+olmadığı anlamına gelmez. Mevcut talep modelinde yolculuklar çok kısa kalıyor
+ve hiçbir rota ışıklı bir noktadan geçmiyor. Bu yüzden ışık karşılaştırması
+ana yollar arası uzun yolculuklar (`arterial`) kullanır. Grafiklerin sayıları
+[profil-ozeti.json](images/profil-ozeti.json) dosyasındadır.
+
+Görselleri aynı ağ ve SUMO sürümüyle yeniden üretmek için:
+
+```sh
+python -m pip install -r requirements-docs.txt
+python -m scripts.readme_images
+```

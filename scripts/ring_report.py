@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results", type=Path, default=Path("build/ring/results.json"))
     parser.add_argument("--network", type=Path, default=Path("build/firat-v2/map.net.xml"))
     parser.add_argument("--images", type=Path, default=Path("docs/images"))
-    parser.add_argument("--readme", type=Path, default=Path("README.md"))
+    parser.add_argument("--readme", type=Path, default=Path("docs/sonuclar.md"))
     args = parser.parse_args(argv)
     try:
         data = json.loads(args.results.read_text(encoding="utf-8"))
