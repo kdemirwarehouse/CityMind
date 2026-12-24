@@ -1,6 +1,6 @@
 # Aşama 3 · Kontrol edilecek ışık listesi
 
-**Durum: onay bekliyor.** Kaynak, `build/firat-v2/` SUMO ağı ve aynı OSM
+**Durum: masa başında kontrol edildi (24 Aralık 2026).** Kaynak, `build/firat-v2/` SUMO ağı ve aynı OSM
 kesitidir. **Sahada doğrulanmadı. Gerçek faz süreleri elimizde yok.**
 SUMO'daki süreler `netconvert` tarafından üretilmiştir.
 
@@ -32,17 +32,25 @@ Elazığ–Keban yolu üzerinde dört nokta (Y1–Y4, yaklaşık 38.6727, 39.181
 `12928069146`, `12928069144`, `12928069147`, `12928069145`. SUMO'da 79 s
 yeşil, 6 s sarı, 5 s kırmızıdır. **Öneri: karşılaştırmada bunlara dokunulmaz.**
 
-## `sumo-gui` ile kontrol
+## Kontrol sonucu
+
+Kullanıcının isteğiyle kontrol, OSM etiketleri ve ağ geometrisi üzerinden
+yapıldı. **Saha veya uydu görüntüsü kontrolü yapılmadı.**
+
+- **A ve B ışıklı dönel kavşaktır.** İçteki yollar OSM'de
+  `junction=roundabout` etiketlidir (`34256632`, `375886273`). K1–K3 ve K4–K7
+  bunların giriş ışıklarıdır.
+- **C** bölünmüş yolların kesiştiği tek bir kavşak yapısıdır; K8–K10 onun
+  parçalarıdır.
+- Her ışık OSM'de `highway=traffic_signals` kaydına dayanır. Kaydın sahada
+  hâlâ geçerli olduğu veya listede eksik ışık bulunmadığı doğrulanamadı.
+
+Bu nedenle her K ışığı kendi girişlerinin kuyruğuna göre ayrı yönetilir.
+
+`sumo-gui` ile bakmak isterseniz:
 
 ```powershell
 .\.venv\Scripts\sumo-gui.exe -n build\firat-v2\map.net.xml
 ```
 
-"Locate" menüsünden kavşak aramayı açıp yukarıdaki kimliği yazın. Konumu
-harita uygulamasında da arayabilirsiniz.
-
-Her grup için:
-
-1. Gerçekte burada trafik ışığı var mı?
-2. Gruptaki noktalar tek bir kavşağın parçaları mı?
-3. Listede olmayan, bildiğiniz bir ışık var mı?
+"Locate" menüsünden kavşak aramayı açıp yukarıdaki kimliği yazın.
