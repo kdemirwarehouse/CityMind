@@ -1,0 +1,98 @@
+{
+  "uyari": "Sefer sıklığı, yolcu talebi ve trafik sentetiktir; güzergâh resmi değildir.",
+  "atif": "© OpenStreetMap contributors",
+  "net_sha256": "827c719e238165dea2412611c4bdd5445513615893929aa1761be1dca9c7c0fd",
+  "duraklar": [
+    "Rektörlük Kampüsü Kapısı",
+    "Rektörlük",
+    "Fen Fakültesi Karşısı",
+    "Teknolojik Fakültesi Karşısı",
+    "Spor Salonu",
+    "Spor Bilimleri Fakültesi",
+    "Hayvan Hastanesi",
+    "Eğitim Fakültesi",
+    "Fethi Sekin Mesire Alanı",
+    "Mühendislikler",
+    "İhaliyat Fakültesi",
+    "Atatürk Kültür Merkezi",
+    "Bilgisayar Mühendisliği",
+    "Sare Öğrenci Yurdu",
+    "Bilgisayar Mühendisliği",
+    "Mimarlık Fakültesi",
+    "Fethi Sekin Mesire Alanı",
+    "Fübap Kavşağı",
+    "Teknoloji Fakültesi Çarşı",
+    "Fen Fakültesi",
+    "Rektörlük",
+    "Rektörlük Kampüsü Kapısı"
+  ],
+  "uzunluk_m": 8511,
+  "sonuclar": {
+    "5": {
+      "sabit": {
+        "mean_wait_s": 152.67,
+        "mean_ride_s": 614.17,
+        "mean_tour_s": 1802.75,
+        "buses_needed": 7,
+        "car_mean_waiting_s": 16.03,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      },
+      "kuyruk": {
+        "mean_wait_s": 152.17,
+        "mean_ride_s": 614.94,
+        "mean_tour_s": 1802.83,
+        "buses_needed": 7,
+        "car_mean_waiting_s": 6.88,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      }
+    },
+    "10": {
+      "sabit": {
+        "mean_wait_s": 300.06,
+        "mean_ride_s": 631.72,
+        "mean_tour_s": 1825.28,
+        "buses_needed": 4,
+        "car_mean_waiting_s": 15.59,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      },
+      "kuyruk": {
+        "mean_wait_s": 300.1,
+        "mean_ride_s": 630.32,
+        "mean_tour_s": 1824.06,
+        "buses_needed": 4,
+        "car_mean_waiting_s": 6.59,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      }
+    },
+    "15": {
+      "sabit": {
+        "mean_wait_s": 456.14,
+        "mean_ride_s": 621.97,
+        "mean_tour_s": 1809.83,
+        "buses_needed": 3,
+        "car_mean_waiting_s": 15.79,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      },
+      "kuyruk": {
+        "mean_wait_s": 456.03,
+        "mean_ride_s": 622.45,
+        "mean_tour_s": 1809.67,
+        "buses_needed": 3,
+        "car_mean_waiting_s": 6.57,
+        "completed": 180,
+        "passengers": 180,
+        "seeds": 10
+      }
+    }
+  }
+}
