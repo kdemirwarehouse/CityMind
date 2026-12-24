@@ -6,6 +6,63 @@ Elazığ’daki Fırat Üniversitesi ve çevresini kapsar. **Yol coğrafyası
 OpenStreetMap’ten gelir, araç talebi sentetiktir.** Sonuçlar kampüsün
 gözlemlenmiş trafik yoğunluğunu göstermez.
 
+## Şu ana kadar yapılanlar
+
+**Ana soru:** Fırat kampüsü çevresinde trafik ışıklarını daha akıllı
+yönetirsek bekleme süresi azalır mı? **Henüz cevabı yok.** Ağ, simülasyon ve
+ölçüm altyapısı hazır. Akıllı sinyal kontrolü yazılmadı.
+
+### Yol ağı ve ışıklar
+
+![Fırat Üniversitesi çevresindeki yol ağı ve trafik ışıkları](docs/images/harita.png)
+
+© OpenStreetMap contributors. Işıklı noktaların kimlikleri
+[sinyaller.json](docs/images/sinyaller.json) dosyasındadır. Konumlar sahada
+doğrulanmadı. Ayrıntılar [pilot raporunda](docs/firat-pilot.md).
+
+### Dört talep profili
+
+![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](docs/images/profiller.png)
+
+**Trafik talebi sentetiktir.** Araç sayısı profille birlikte artıyor, ancak
+**kuyruk ve bekleme bütün örneklerde sıfır.** Bu, kampüs çevresinde bekleme
+olmadığı anlamına gelmez. Mevcut talep modelinde yolculuklar çok kısa kalıyor
+ve hiçbir rota ışıklı bir noktadan geçmiyor. Işık yönetimi karşılaştırılmadan
+önce talep modeli değişmelidir. Grafiklerin sayıları
+[profil-ozeti.json](docs/images/profil-ozeti.json) dosyasındadır.
+
+Görselleri aynı ağ ve SUMO sürümüyle yeniden üretmek için:
+
+```sh
+python -m pip install -r requirements-docs.txt
+python -m scripts.readme_images
+```
+
+## Mimari
+
+Düz çizgiler çalışan bağlantıları, **kesikli çizgiler planlanan** parçaları gösterir.
+
+```mermaid
+flowchart LR
+    OSM["OpenStreetMap kesiti"] --> PREP["Ağ hazırlama<br/>(netconvert)"]
+    PREP --> NET["SUMO ağı"]
+    DEMAND["Sentetik talep<br/>senaryosu"] --> RUN["SUMO + TraCI<br/>koşu yöneticisi"]
+    NET --> RUN
+    RUN --> FILES["kpi.jsonl<br/>telemetry.jsonl"]
+    FILES --> IMG["README görselleri"]
+    RUN -- "HTTP (isteğe bağlı)" --> API["FastAPI backend<br/>(bellek içi depo)"]
+    SIM["Bağımsız sensör<br/>simülatörü"] -- "HTTP (isteğe bağlı)" --> API
+    API --> REST["REST API"]
+
+    API -. "planlanan" .-> ML["ML anomali tespiti<br/>(modül hazır, bağlı değil)"]
+    ML -. "planlanan" .-> API
+    REST -. "planlanan" .-> DASH["Harita ekranı<br/>(planlanan)"]
+    SIGNAL["Akıllı sinyal kontrolü<br/>(planlanan)"] -. "planlanan" .-> RUN
+
+    classDef planned stroke-dasharray: 5 5,color:#666
+    class DASH,SIGNAL planned
+```
+
 ## Sistem nasıl çalışıyor?
 
 1. `netconvert`, [OSM yol ağını](contracts/adr/0002-geospatial-foundation.md)
@@ -16,7 +73,8 @@ gözlemlenmiş trafik yoğunluğunu göstermez.
    sensör olaylarını ayrı dosyalara yazar.
 3. İsteğe bağlı [FastAPI backend](backend/README.md), [telemetri v1](contracts/telemetry_schema.json)
    olaylarını doğrular, sınırlı bellekte tutar ve REST API üzerinden sunar.
-   [ML modülü](ml/README.md) kayan pencerede Z-skoru ve MAD ile anomali tespiti sağlar.
+   [ML modülü](ml/README.md) kayan pencerede Z-skoru ve MAD ile anomali tespiti yapar,
+   ancak henüz backend’e bağlı değildir.
 
 [Bağımsız sensör simülatörü](simulator/README.md) trafik, hava kalitesi ve
 enerji olayları üretir. Bu prototipi SUMO olmadan kullanmak için sanal
