@@ -36,6 +36,13 @@ Sunucu ayağa kalktıktan sonra etkileşimli API dokümantasyonuna şu adreslerd
 | `CITYMIND_MAX_ANOMALY_BUFFER` | `5000` | Bellek içi anomali halka tamponunun maksimum kayıt kapasitesi. |
 | `CITYMIND_LOG_LEVEL` | `INFO` | Uygulama log seviyesi (`DEBUG`, `INFO`, `WARNING`, `ERROR`). |
 
+### Anomali tespiti
+
+Alımda depoya yeni eklenen her olay `ml.StreamingAnomalyDetector`'dan geçer ve
+yalnızca anomali sonuçları saklanır. Tekrar gönderilen olay, telemetri
+tamponunda durduğu sürece yeniden değerlendirilmez. Kurallar
+[ADR-0005](../contracts/adr/0005-inline-anomaly-detection.md) içindedir.
+
 ---
 
 ## 3. REST API Endpoint Özeti

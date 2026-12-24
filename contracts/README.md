@@ -216,5 +216,5 @@ Tüm `4xx`/`5xx` yanıtları istemciye ham stack trace sızdırmadan aşağıdak
 4. **Modül Sahiplik Sınırları:**
    - `simulator/`: Yalnızca geçerli telemetri üretir ve `POST /api/v1/telemetry(/batch)` uçlarına gönderir.
    - `backend/`: Şema doğrulama, idempotent depolama, sorgu/özet API'leri ve geri basınç yönetimini üstlenir.
-   - `ml/`: `GET /api/v1/telemetry/latest` (veya iç olay akışı) üzerinden analiz yapar, `$defs.AnomalyResult` üretir ve `POST /api/v1/anomalies` ile bildirir.
+   - `ml/`: `$defs.AnomalyResult` üretir. Backend, yeni telemetriyi dedektöre süreç içinde verir ([ADR-0005](adr/0005-inline-anomaly-detection.md)). Harici bir analiz süreci `POST /api/v1/anomalies` ile de bildirebilir.
    - `dashboard/`: Yalnızca `GET` özet ve liste uçlarını tüketir; yeni backend alanı varsaymaz.

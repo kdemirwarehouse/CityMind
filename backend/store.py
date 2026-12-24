@@ -7,6 +7,7 @@ sınırlı bellek tüketimi sağlar.
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections import deque
 from collections.abc import Sequence
@@ -30,6 +31,9 @@ from backend.schemas import (
     parse_utc_timestamp,
     utc_now_iso,
 )
+from ml import StreamingAnomalyDetector
+
+logger = logging.getLogger("citymind.backend")
 
 SEVERITY_RANK: dict[Severity, int] = {
     "none": 0,
@@ -47,6 +51,7 @@ class TelemetryStore:
         self,
         max_telemetry: int = 10_000,
         max_anomalies: int = 5_000,
+        detector: StreamingAnomalyDetector | None = None,
     ) -> None:
         if max_telemetry < 1:
             raise ValueError("max_telemetry en az 1 olmalıdır.")
@@ -56,6 +61,10 @@ class TelemetryStore:
         self._max_telemetry = max_telemetry
         self._max_anomalies = max_anomalies
         self._lock = threading.Lock()
+        # Alımı sıraya sokar: dedektör olayları geliş sırasıyla görür (ADR-0005).
+        # Okumalar bu kilidi beklemez.
+        self._ingest_lock = threading.Lock()
+        self._detector = detector if detector is not None else StreamingAnomalyDetector()
 
         self._telemetry_buffer: deque[TelemetryEvent] = deque(maxlen=max_telemetry)
         self._telemetry_by_id: dict[str, TelemetryEvent] = {}
@@ -94,29 +103,31 @@ class TelemetryStore:
         return True
 
     def add_telemetry(self, event: TelemetryEvent) -> IngestResponse:
-        """Tekil telemetri olayını idempotent biçimde saklar."""
-        with self._lock:
-            is_new = self._insert_telemetry_unlocked(event)
-            accepted_ids = [event.event_id] if is_new else []
-            return IngestResponse(
-                accepted=1 if is_new else 0,
-                event_ids=accepted_ids,
-                total_stored=len(self._telemetry_buffer),
-            )
+        """Tekil telemetri olayını idempotent biçimde saklar ve yeniyse değerlendirir."""
+        return self.add_telemetry_batch((event,))
 
     def add_telemetry_batch(self, events: Sequence[TelemetryEvent]) -> IngestResponse:
-        """Toplu telemetri olaylarını tek kilit altında atomik ve idempotent olarak saklar."""
-        with self._lock:
-            accepted_ids: list[str] = []
-            for event in events:
-                if self._insert_telemetry_unlocked(event):
-                    accepted_ids.append(event.event_id)
+        """Olayları atomik ve idempotent saklar, yalnızca yeni olanları değerlendirir."""
+        with self._ingest_lock:
+            with self._lock:
+                accepted = [event for event in events if self._insert_telemetry_unlocked(event)]
+                response = IngestResponse(
+                    accepted=len(accepted),
+                    event_ids=[event.event_id for event in accepted],
+                    total_stored=len(self._telemetry_buffer),
+                )
+            for event in accepted:
+                self._detect_anomalies(event)
+        return response
 
-            return IngestResponse(
-                accepted=len(accepted_ids),
-                event_ids=accepted_ids,
-                total_stored=len(self._telemetry_buffer),
-            )
+    def _detect_anomalies(self, event: TelemetryEvent) -> None:
+        """Anomali sonuçlarını saklar. Dedektör hatası alımı bozmaz."""
+        try:
+            for result in self._detector.evaluate_event(event.model_dump()):
+                if result.is_anomaly:
+                    self.add_anomaly(AnomalyRecord(**result.model_dump()))
+        except Exception:
+            logger.exception("Anomali değerlendirmesi başarısız: event_id=%s", event.event_id)
 
     def get_latest_telemetry(
         self,
@@ -471,8 +482,9 @@ class TelemetryStore:
         )
 
     def clear(self) -> None:
-        """Test izolasyonu için tüm telemetri ve anomali kayıtlarını sıfırlar."""
-        with self._lock:
+        """Test izolasyonu için kayıtları ve dedektör pencerelerini sıfırlar."""
+        with self._ingest_lock, self._lock:
+            self._detector.reset()
             self._telemetry_buffer.clear()
             self._telemetry_by_id.clear()
             self._anomaly_buffer.clear()

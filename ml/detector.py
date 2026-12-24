@@ -128,7 +128,12 @@ class StreamingAnomalyDetector:
         window = self._windows.get(key)
         if window is None:
             window = deque(maxlen=self.config.window_size)
-            self._windows[key] = window
+            if len(self._windows) >= self.config.max_series:
+                del self._windows[next(iter(self._windows))]
+        else:
+            del self._windows[key]
+        # Sözlük sırası son güncellemeyi izler; ilk anahtar en uzun süredir sessiz olandır.
+        self._windows[key] = window
 
         parsed_value, invalid_reason = self._parse_numeric_value(raw_value)
         if parsed_value is None:
