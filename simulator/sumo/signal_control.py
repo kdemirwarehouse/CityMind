@@ -63,6 +63,9 @@ class QueueController:
         edges = set().union(*(light.links[i] for i in indices))
         return sum(self._connection.edge.getLastStepHaltingNumber(edge) for edge in edges)
 
+    def _decide(self, light_id: str, now_s: int, green_for_s: int, green_queue: int, red_queue: int) -> bool:
+        return should_switch(green_for_s, green_queue, red_queue)
+
     def step(self, now_s: int) -> None:
         api = self._connection.trafficlight
         for light_id, light in self._lights.items():
@@ -76,5 +79,6 @@ class QueueController:
                 continue
             green = [i for i, value in enumerate(state) if value in "Gg"]
             red = [i for i, value in enumerate(state) if value == "r"]
-            if should_switch(now_s - light.since, self._queue(light, green), self._queue(light, red)):
+            if self._decide(light_id, now_s, now_s - light.since,
+                            self._queue(light, green), self._queue(light, red)):
                 api.setPhase(light_id, (phase + 1) % len(light.states))

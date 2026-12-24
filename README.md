@@ -16,9 +16,13 @@ kıyasla dört talep profilinin hepsinde ortalama beklemeyi azalttı. Bu, sahada
 da aynı sonucun alınacağını göstermez: talep sentetiktir ve sabit süreler
 gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
 
+**Pekiştirmeli öğrenme (RL) basit kuraldan iyi olmadı.** RL de sabit süreliyi
+geçti, ancak dört profilin hepsinde ortalama beklemesi kuyruk kuralından
+yüksek kaldı.
+
 ### Işık kontrolü karşılaştırması
 
-![Sabit süreli ve kuyruğa göre ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](docs/images/sinyal-karsilastirma.png)
+![Sabit süreli, kuyruğa göre ve RL ile ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](docs/images/sinyal-karsilastirma.png)
 
 10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
 **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
@@ -28,26 +32,39 @@ gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
 | --- | --- | ---: | ---: | ---: | ---: |
 | `low` | Sabit süreli | 13.3 | 1.1 | 50.9 | 24.1 |
 | `low` | Kuyruğa göre | 5.3 (-60%) | 0.5 (-59%) | 51.6 (+1%) | 23.4 (-3%) |
+| `low` | Pekiştirmeli öğrenme | 5.6 (-58%) | 0.5 (-58%) | 51.4 (+1%) | 23.6 (-2%) |
 | `normal` | Sabit süreli | 13.8 | 2.3 | 102.4 | 47.6 |
 | `normal` | Kuyruğa göre | 5.0 (-64%) | 0.8 (-63%) | 104.2 (+2%) | 45.8 (-4%) |
+| `normal` | Pekiştirmeli öğrenme | 5.3 (-62%) | 0.9 (-61%) | 103.9 (+1%) | 46.1 (-3%) |
 | `evening` | Sabit süreli | 15.2 | 5.1 | 202.0 | 98.0 |
 | `evening` | Kuyruğa göre | 5.1 (-67%) | 1.7 (-66%) | 207.9 (+3%) | 92.1 (-6%) |
+| `evening` | Pekiştirmeli öğrenme | 6.4 (-58%) | 2.1 (-58%) | 207.5 (+3%) | 92.5 (-6%) |
 | `morning` | Sabit süreli | 18.1 | 9.1 | 296.3 | 153.7 |
 | `morning` | Kuyruğa göre | 9.1 (-50%) | 4.6 (-50%) | 302.0 (+2%) | 148.0 (-4%) |
+| `morning` | Pekiştirmeli öğrenme | 9.6 (-47%) | 4.8 (-47%) | 301.1 (+2%) | 148.9 (-3%) |
 <!-- sinyal-tablosu:bitir -->
 
 Dikkat edilmesi gerekenler:
 
-- `morning` profilinde kural 10 tohumun 8'inde daha iyi, 2'sinde daha kötüdür.
+- `morning` profilinde kural ve RL, sabit süreliye göre 10 tohumun 8'inde daha
+  iyi, 2'sinde daha kötüdür.
+- RL, tohum tohum bakıldığında kuyruk kuralını `low` profilinde 10 tohumun
+  1'inde, `normal` ve `evening` profillerinde 2'sinde geçti; `morning`
+  profilinde hiçbirinde geçemedi.
+- RL tablosu bir kez, önceden sabitlenen ayarlarla 120 koşuda eğitildi
+  (tohum 101-220). Sonuç görüldükten sonra ayar değiştirilmedi
+  ([ADR-0009](contracts/adr/0009-rl-signal-control.md)).
 - Varan araç sayısındaki artış küçüktür. 900 saniye sonunda yolda olan
   araçlar "yarım kalan" sayılır.
 - Kural 10 s en az yeşil ve 6 s sarı süresini korur. Yaya fazı modellenmedi.
 - Işıkların varlığı OSM kaydına dayanır, [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
 
 Yöntem ve sabitlenen ölçüm düzeni [ADR-0008](contracts/adr/0008-signal-control-comparison.md)
-içindedir. Yeniden üretmek için:
+içindedir. Yeniden üretmek için (ilk komut yalnızca tabloyu baştan eğitmek
+istenirse gerekir):
 
 ```sh
+python -m simulator.sumo.train
 python -m simulator.sumo.compare
 python -m scripts.signal_report
 ```
@@ -67,6 +84,13 @@ sentetiktir.** Bu koşuda anomali uyarısı çıkmadı. © OpenStreetMap contrib
 © OpenStreetMap contributors. Işıklı noktaların kimlikleri
 [sinyaller.json](docs/images/sinyaller.json) dosyasındadır. Konumlar sahada
 doğrulanmadı. Ayrıntılar [pilot raporunda](docs/firat-pilot.md).
+
+![sumo-gui: kuyruk kuralıyla yönetilen kavşak grubu](docs/images/sumo-gui.png)
+
+`sumo-gui` görüntüsü: kuyruk kuralıyla yönetilen C grubu (K8–K10) çevresi.
+Kırmızı ve yeşil çizgiler ışıkların o anki durumudur; araçlar 3 kat büyük
+çizilmiştir. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Yeniden almak için (masaüstü oturumu gerekir): `python -m scripts.gui_snapshot`.
 
 ### Dört talep profili
 
@@ -108,7 +132,7 @@ flowchart LR
     NET --> ROADS["Yol dosyası<br/>(GeoJSON)"]
     ROADS --> API
     REST --> DASH["Harita ekranı<br/>(Leaflet)"]
-    SIGNAL["Kuyruğa göre<br/>ışık kontrolü"] -- "TraCI" --> RUN
+    SIGNAL["Işık kontrolü<br/>(kuyruk kuralı veya RL)"] -- "TraCI" --> RUN
 ```
 
 ## Sistem nasıl çalışıyor?
@@ -268,8 +292,7 @@ python -m pytest -v tests/test_traffic_e2e.py
 
 ## Yol haritası
 
-Gelecek aşamalarda pekiştirmeli öğrenme (RL) tabanlı sinyal kontrolü,
-kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
+Gelecek aşamalarda kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
 oynatma (replay) hedefleniyor.
 
 ## Harita verisi

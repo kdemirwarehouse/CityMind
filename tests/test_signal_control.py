@@ -111,3 +111,16 @@ def test_comparison_uses_same_demand_for_both_methods(cross, sumo_dir):
         assert run_["arrived"] + run_["unfinished"] == run_["planned"] == 34
         assert run_["mean_waiting_s"] >= 0 and run_["mean_queue"] >= 0
     assert compare(scenario, sumo_dir / "again", profiles=("normal",), seeds=(1, 2))["runs"] == runs
+
+
+def test_training_learns_a_table_and_rl_joins_the_comparison(cross, sumo_dir):
+    from simulator.sumo.compare import compare
+    from simulator.sumo.train import epsilon_for, train
+
+    scenario = replace(cross, run=replace(cross.run, duration_seconds=200))
+    policy = train(scenario, sumo_dir / "train", rounds=2, profiles=("morning",))
+    assert policy["q"] and policy["training"]["seeds"] == [101, 102]
+    assert epsilon_for(0, 30) == 0.3 and epsilon_for(29, 30) == pytest.approx(0.02)
+    runs = compare(scenario, sumo_dir / "eval", profiles=("normal",), seeds=(1,), policy=policy)["runs"]
+    assert [r["method"] for r in runs] == ["sabit", "kuyruk", "rl"]
+    assert "transitions" not in runs[-1]

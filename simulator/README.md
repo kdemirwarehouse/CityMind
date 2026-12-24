@@ -190,3 +190,19 @@ karşılaştırın. Farklı bir senaryo için ayarların kopyasını `--config` 
 
 Veri kaynağı [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright).
 Türetilen veri tabanını paylaşırken atfı ve aynı lisans koşullarını koruyun.
+
+## Işık kontrolü karşılaştırması
+
+Yöntemler [ADR-0008](../contracts/adr/0008-signal-control-comparison.md) ve
+[ADR-0009](../contracts/adr/0009-rl-signal-control.md) içindedir. Komutlar depo
+kökünden çalıştırılır ve `build/firat-v2/map.net.xml` gerektirir.
+
+```sh
+python -m simulator.sumo.train      # RL tablosunu yeniden eğitir
+python -m simulator.sumo.compare    # build/signal-compare/results.json
+python -m scripts.signal_report     # grafik, özet ve README tablosu
+```
+
+`rl-policy.json` varsa karşılaştırmaya RL yöntemi de katılır. Talep
+sentetiktir ve ışık süreleri gerçek faz süreleri değildir.
+

@@ -6,7 +6,8 @@
   "seeds": 10,
   "methods": [
     "sabit",
-    "kuyruk"
+    "kuyruk",
+    "rl"
   ],
   "profiles": {
     "low": {
@@ -21,6 +22,18 @@
         "mean_queue": 0.45,
         "arrived": 51.6,
         "unfinished": 23.4,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 4,
+          "unfinished": 4
+        }
+      },
+      "rl": {
+        "mean_waiting_s": 5.56,
+        "mean_queue": 0.47,
+        "arrived": 51.4,
+        "unfinished": 23.6,
         "better_seeds": {
           "mean_waiting_s": 10,
           "mean_queue": 10,
@@ -47,6 +60,18 @@
           "arrived": 8,
           "unfinished": 8
         }
+      },
+      "rl": {
+        "mean_waiting_s": 5.3,
+        "mean_queue": 0.89,
+        "arrived": 103.9,
+        "unfinished": 46.1,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 8,
+          "unfinished": 8
+        }
       }
     },
     "evening": {
@@ -67,6 +92,18 @@
           "arrived": 9,
           "unfinished": 9
         }
+      },
+      "rl": {
+        "mean_waiting_s": 6.41,
+        "mean_queue": 2.15,
+        "arrived": 207.5,
+        "unfinished": 92.5,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 10,
+          "unfinished": 10
+        }
       }
     },
     "morning": {
@@ -81,6 +118,18 @@
         "mean_queue": 4.57,
         "arrived": 302,
         "unfinished": 148,
+        "better_seeds": {
+          "mean_waiting_s": 8,
+          "mean_queue": 8,
+          "arrived": 8,
+          "unfinished": 8
+        }
+      },
+      "rl": {
+        "mean_waiting_s": 9.56,
+        "mean_queue": 4.81,
+        "arrived": 301.1,
+        "unfinished": 148.9,
         "better_seeds": {
           "mean_waiting_s": 8,
           "mean_queue": 8,
