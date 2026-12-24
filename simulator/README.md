@@ -206,3 +206,16 @@ python -m scripts.signal_report     # grafik, özet ve README tablosu
 `rl-policy.json` varsa karşılaştırmaya RL yöntemi de katılır. Talep
 sentetiktir ve ışık süreleri gerçek faz süreleri değildir.
 
+
+## Kampüs ring hattı
+
+Yöntem [ADR-0010](../contracts/adr/0010-campus-ring-line.md) içindedir.
+
+```sh
+python -m simulator.sumo.ring               # build/ring/results.json
+python -m simulator.sumo.ring --seeds 1 2   # parça parça; biten tohum atlanır
+python -m scripts.ring_report               # harita, grafik ve README tablosu
+```
+
+Kod veya ayar değiştiyse önce `build/ring` dizinini silin. Bellek azsa
+`--workers 2` kullanın.
