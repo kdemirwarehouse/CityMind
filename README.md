@@ -9,8 +9,48 @@ gözlemlenmiş trafik yoğunluğunu göstermez.
 ## Şu ana kadar yapılanlar
 
 **Ana soru:** Fırat kampüsü çevresinde trafik ışıklarını daha akıllı
-yönetirsek bekleme süresi azalır mı? **Henüz cevabı yok.** Ağ, simülasyon ve
-ölçüm altyapısı ile harita ekranı hazır. Akıllı sinyal kontrolü yazılmadı.
+yönetirsek bekleme süresi azalır mı?
+
+**Simülasyondaki cevap: evet.** Kuyruğa göre değişen ışık, sabit süreli ışığa
+kıyasla dört talep profilinin hepsinde ortalama beklemeyi azalttı. Bu, sahada
+da aynı sonucun alınacağını göstermez: talep sentetiktir ve sabit süreler
+gerçek faz süreleri değil, SUMO'nun ürettiği sürelerdir.
+
+### Işık kontrolü karşılaştırması
+
+![Sabit süreli ve kuyruğa göre ışık kontrolünün bekleme, kuyruk, varan ve yarım kalan yolculuk grafikleri](docs/images/sinyal-karsilastirma.png)
+
+10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
+**Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
+<!-- sinyal-tablosu:basla -->
+| Profil | Yöntem | Bekleme (s) | Duran araç | Varan | Yarım kalan |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `low` | Sabit süreli | 13.3 | 1.1 | 50.9 | 24.1 |
+| `low` | Kuyruğa göre | 5.3 (-60%) | 0.5 (-59%) | 51.6 (+1%) | 23.4 (-3%) |
+| `normal` | Sabit süreli | 13.8 | 2.3 | 102.4 | 47.6 |
+| `normal` | Kuyruğa göre | 5.0 (-64%) | 0.8 (-63%) | 104.2 (+2%) | 45.8 (-4%) |
+| `evening` | Sabit süreli | 15.2 | 5.1 | 202.0 | 98.0 |
+| `evening` | Kuyruğa göre | 5.1 (-67%) | 1.7 (-66%) | 207.9 (+3%) | 92.1 (-6%) |
+| `morning` | Sabit süreli | 18.1 | 9.1 | 296.3 | 153.7 |
+| `morning` | Kuyruğa göre | 9.1 (-50%) | 4.6 (-50%) | 302.0 (+2%) | 148.0 (-4%) |
+<!-- sinyal-tablosu:bitir -->
+
+Dikkat edilmesi gerekenler:
+
+- `morning` profilinde kural 10 tohumun 8'inde daha iyi, 2'sinde daha kötüdür.
+- Varan araç sayısındaki artış küçüktür. 900 saniye sonunda yolda olan
+  araçlar "yarım kalan" sayılır.
+- Kural 10 s en az yeşil ve 6 s sarı süresini korur. Yaya fazı modellenmedi.
+- Işıkların varlığı OSM kaydına dayanır, [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
+
+Yöntem ve sabitlenen ölçüm düzeni [ADR-0008](contracts/adr/0008-signal-control-comparison.md)
+içindedir. Yeniden üretmek için:
+
+```sh
+python -m simulator.sumo.compare
+python -m scripts.signal_report
+```
 
 ### Harita ekranı
 
@@ -32,11 +72,12 @@ doğrulanmadı. Ayrıntılar [pilot raporunda](docs/firat-pilot.md).
 
 ![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](docs/images/profiller.png)
 
-**Trafik talebi sentetiktir.** Araç sayısı profille birlikte artıyor, ancak
+**Trafik talebi sentetiktir.** Bu bölüm kısa yolculuklu eski talep modelini
+(`local`) gösterir. Araç sayısı profille birlikte artıyor, ancak
 **kuyruk ve bekleme bütün örneklerde sıfır.** Bu, kampüs çevresinde bekleme
 olmadığı anlamına gelmez. Mevcut talep modelinde yolculuklar çok kısa kalıyor
-ve hiçbir rota ışıklı bir noktadan geçmiyor. Işık yönetimi karşılaştırılmadan
-önce talep modeli değişmelidir. Grafiklerin sayıları
+ve hiçbir rota ışıklı bir noktadan geçmiyor. Bu yüzden ışık karşılaştırması
+ana yollar arası uzun yolculuklar (`arterial`) kullanır. Grafiklerin sayıları
 [profil-ozeti.json](docs/images/profil-ozeti.json) dosyasındadır.
 
 Görselleri aynı ağ ve SUMO sürümüyle yeniden üretmek için:
@@ -48,7 +89,7 @@ python -m scripts.readme_images
 
 ## Mimari
 
-Düz çizgiler çalışan bağlantıları, **kesikli çizgiler planlanan** parçaları gösterir.
+Çizgiler çalışan bağlantıları gösterir.
 
 ```mermaid
 flowchart LR
@@ -67,10 +108,7 @@ flowchart LR
     NET --> ROADS["Yol dosyası<br/>(GeoJSON)"]
     ROADS --> API
     REST --> DASH["Harita ekranı<br/>(Leaflet)"]
-    SIGNAL["Akıllı sinyal kontrolü<br/>(planlanan)"] -. "planlanan" .-> RUN
-
-    classDef planned stroke-dasharray: 5 5,color:#666
-    class SIGNAL planned
+    SIGNAL["Kuyruğa göre<br/>ışık kontrolü"] -- "TraCI" --> RUN
 ```
 
 ## Sistem nasıl çalışıyor?
@@ -230,10 +268,9 @@ python -m pytest -v tests/test_traffic_e2e.py
 
 ## Yol haritası
 
-Gelecek aşamalarda kampüs ring hatları, duraklar ve yolcu talebi
-modellenecek. Aynı senaryoda sabit zamanlı, kural tabanlı ve pekiştirmeli
-öğrenme (RL) tabanlı sinyal kontrolünü karşılaştırmak, koşuları 3B
-haritada görüntülemek ve yeniden oynatmak (replay) hedefleniyor.
+Gelecek aşamalarda pekiştirmeli öğrenme (RL) tabanlı sinyal kontrolü,
+kampüs ring hatları, duraklar ve yolcu talebi, 3B görüntüleme ve yeniden
+oynatma (replay) hedefleniyor.
 
 ## Harita verisi
 
