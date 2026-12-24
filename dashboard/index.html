@@ -19,6 +19,13 @@
     <div><span>Ortalama hız (km/sa)</span><b id="speed">–</b></div>
     <div><span>Anomali uyarısı</span><b id="alert-count">–</b></div>
   </section>
+  <section id="replay" aria-label="Tekrar oynatma">
+    <label>Bitmiş koşuyu aç (telemetry.jsonl) <input id="run-file" type="file" accept=".jsonl"></label>
+    <button id="play" type="button" disabled>Oynat</button>
+    <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Zaman" disabled>
+    <span id="frame-time"></span>
+    <button id="live" type="button" disabled>Canlıya dön</button>
+  </section>
   <p id="status" role="status">Yükleniyor…</p>
   <main>
     <div id="map"></div>
