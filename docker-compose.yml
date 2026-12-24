@@ -25,7 +25,7 @@ services:
       CITYMIND_DB_PATH: /data/citymind.db
       CITYMIND_API_KEY: ${CITYMIND_API_KEY:-}
     ports:
-      - "127.0.0.1:8000:8000" # yalnızca bu bilgisayardan erişilir
+      - "127.0.0.1:${CITYMIND_PORT:-8000}:8000" # yalnızca bu bilgisayardan erişilir
     volumes:
       - ./build:/app/build:ro
       - citymind-data:/data
