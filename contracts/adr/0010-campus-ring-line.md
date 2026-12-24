@@ -47,6 +47,11 @@ yaptırılan U dönüşünde birbirini kilitledi. Sonuçlar geçersiz sayıldı.
 planlayıcısı U dönüşünden kaçınacak şekilde düzeltildi ve bütün koşular baştan
 yapıldı. Bir otobüs 600 saniyeden uzun takılırsa rapor üretilmez.
 
+Düzeltmeden sonraki 60 koşunun birinde (5 dk, kuyruk kuralı, tohum 6) birbirine
+çok yakın iki kavşakta otobüsler karşılıklı yol bekleyip kilitlendi. Bütün
+koşulara SUMO'nun `--ignore-junction-blocker 60` ayarı eklendi (kavşağı 60
+saniyeden uzun tıkayan araç yok sayılır) ve 60 koşu yeniden yapıldı.
+
 ## Modelleme kararı
 
 Ağ dönüşümü kampüsün `highway.service` yollarını SUMO'nun `bus` sınıfına
