@@ -1,0 +1,127 @@
+(function () {
+  "use strict";
+  const { DENSITY_CLASSES, density, densityClass, totals } = CityLogic;
+  const REFRESH_MS = 2000;
+  const $ = (id) => document.getElementById(id);
+
+  const map = L.map("map", { preferCanvas: true }).setView([38.6725, 39.193], 14);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "base-tiles",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  }).addTo(map);
+  const activeLayer = L.layerGroup().addTo(map);
+  const alertLayer = L.layerGroup().addTo(map);
+  let roads = new Map();
+  let fitted = false;
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  // Leaflet'e metin yerine düğüm verilir; sunucudan gelen değerler HTML olarak yorumlanmaz.
+  function lines(...texts) {
+    const box = element("div");
+    texts.forEach((text) => box.append(element("div", text)));
+    return box;
+  }
+
+  async function getJson(path) {
+    const response = await fetch(path, { cache: "no-store" });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.error?.message ?? `HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  async function loadRoads() {
+    if (roads.size) return;
+    const data = await getJson("/api/v1/map/roads");
+    roads = new Map(data.features.map((feature) => [feature.properties.sensor_id, feature]));
+  }
+
+  function drawTraffic(traffic) {
+    activeLayer.clearLayers();
+    const drawn = traffic.items
+      .filter((item) => roads.has(item.sensor_id) && item.metrics.vehicle_count > 0)
+      .map((item) => {
+        const road = roads.get(item.sensor_id);
+        return { item, road, value: density(item.metrics.vehicle_count, road.properties.length_m) };
+      })
+      // Yoğun parça üstte kalsın (iki yönlü yollarda çizgiler çakışır).
+      .sort((a, b) => a.value - b.value);
+    for (const { item, road, value } of drawn) {
+      const points = road.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+      L.polyline(points, { color: densityClass(value).color, weight: 7, opacity: 0.95 })
+        .bindTooltip(lines(
+          `${value.toFixed(1)} araç/km (${item.metrics.vehicle_count} araç)`,
+          `Hız ${item.metrics.avg_speed_kmh.toFixed(1)} km/sa`,
+        ))
+        .addTo(activeLayer);
+    }
+    if (!fitted && drawn.length) {
+      // Yalnızca ilk veride: sonrasında kullanıcının yakınlaştırması korunur.
+      map.fitBounds(L.featureGroup(activeLayer.getLayers()).getBounds(), { padding: [30, 30] });
+      fitted = true;
+    }
+    const summary = totals(drawn.map(({ item }) => item.metrics));
+    $("sensors").textContent = summary.segments;
+    $("vehicles").textContent = summary.vehicles;
+    $("speed").textContent = summary.speed === null ? "–" : summary.speed.toFixed(1);
+  }
+
+  function drawAlerts(alerts) {
+    alertLayer.clearLayers();
+    const list = $("alerts");
+    list.replaceChildren();
+    for (const { anomaly, location } of alerts.items) {
+      const point = [location.lat, location.lon];
+      const title = `! ${anomaly.severity} · ${anomaly.metric_name} = ${anomaly.value}`;
+      L.circleMarker(point, { radius: 9, color: "#ffffff", weight: 2, fillColor: "#6a4ce2", fillOpacity: 1 })
+        .bindTooltip(lines(title, anomaly.reason))
+        .addTo(alertLayer);
+      const button = element("button", title);
+      button.title = `${anomaly.sensor_id}: ${anomaly.reason}`;
+      button.addEventListener("click", () => map.setView(point, 16));
+      const row = element("li");
+      row.append(button);
+      list.append(row);
+    }
+    if (!alerts.count) list.append(element("li", "Anomali uyarısı yok.", "empty"));
+    $("alert-count").textContent = alerts.count;
+  }
+
+  for (const item of DENSITY_CLASSES) {
+    const swatch = element("i");
+    swatch.style.background = item.color;
+    const row = element("li");
+    row.append(swatch, element("span", item.label));
+    $("legend").append(row);
+  }
+
+  async function refresh() {
+    try {
+      await loadRoads();
+      const [traffic, alerts] = await Promise.all([
+        getJson("/api/v1/map/traffic"),
+        getJson("/api/v1/map/alerts"),
+      ]);
+      drawTraffic(traffic);
+      drawAlerts(alerts);
+      $("status").textContent = traffic.latest_timestamp
+        ? `Son veri zamanı (simülasyon): ${traffic.latest_timestamp}`
+        : "Henüz trafik verisi yok.";
+      $("status").className = "";
+    } catch (error) {
+      $("status").textContent = `Veri alınamadı: ${error.message}`;
+      $("status").className = "error";
+    }
+    setTimeout(refresh, REFRESH_MS);
+  }
+
+  refresh();
+})();
