@@ -96,13 +96,13 @@ ML modülü (`ml/`) tarafından üretilen ve `POST /api/v1/anomalies` üzerinden
 {
   "schema_version": "1.0.0",
   "event_id": "11111111-1111-4111-8111-111111111111",
-  "sensor_id": "traffic-kadikoy-01",
-  "zone_id": "zone-kadikoy",
+  "sensor_id": "traffic-rektorluk-01",
+  "zone_id": "zone-rektorluk",
   "sensor_type": "traffic",
   "timestamp": "2026-12-20T09:00:00Z",
   "location": {
-    "lat": 40.9901,
-    "lon": 29.0291
+    "lat": 38.6783,
+    "lon": 39.2029
   },
   "metrics": {
     "congestion_index": 74.5,
@@ -119,13 +119,13 @@ ML modülü (`ml/`) tarafından üretilen ve `POST /api/v1/anomalies` üzerinden
 {
   "schema_version": "1.0.0",
   "event_id": "22222222-2222-4222-8222-222222222222",
-  "sensor_id": "air-besiktas-03",
-  "zone_id": "zone-besiktas",
+  "sensor_id": "air-muhendislik-03",
+  "zone_id": "zone-muhendislik",
   "sensor_type": "air_quality",
   "timestamp": "2026-12-20T09:00:05.123456+00:00",
   "location": {
-    "lat": 41.0422,
-    "lon": 29.0067
+    "lat": 38.6763,
+    "lon": 39.1918
   },
   "metrics": {
     "pm25_ug_m3": 38.2,
@@ -142,13 +142,13 @@ ML modülü (`ml/`) tarafından üretilen ve `POST /api/v1/anomalies` üzerinden
 {
   "schema_version": "1.0.0",
   "event_id": "33333333-3333-4333-8333-333333333333",
-  "sensor_id": "energy-sisli-07",
-  "zone_id": "zone-sisli",
+  "sensor_id": "energy-hastane-07",
+  "zone_id": "zone-hastane",
   "sensor_type": "energy",
   "timestamp": "2026-12-20T09:00:10Z",
   "location": {
-    "lat": 41.0602,
-    "lon": 28.9877
+    "lat": 38.6786,
+    "lon": 39.2072
   },
   "metrics": {
     "load_kw": 1890.4,
@@ -164,8 +164,8 @@ ML modülü (`ml/`) tarafından üretilen ve `POST /api/v1/anomalies` üzerinden
 ```json
 {
   "event_id": "33333333-3333-4333-8333-333333333333",
-  "sensor_id": "energy-sisli-07",
-  "zone_id": "zone-sisli",
+  "sensor_id": "energy-hastane-07",
+  "zone_id": "zone-hastane",
   "sensor_type": "energy",
   "metric_name": "load_kw",
   "value": 1890.4,
