@@ -5,6 +5,7 @@ import hashlib
 import json
 import random
 import sys
+import time
 from contextlib import ExitStack, closing
 from dataclasses import asdict
 from pathlib import Path
@@ -26,7 +27,8 @@ def _json(data: dict) -> str:
 
 
 def _simulate(
-    scenario: Scenario, output: Path, manifest: dict, endpoint: str | None, client: httpx.Client | None
+    scenario: Scenario, output: Path, manifest: dict, endpoint: str | None, client: httpx.Client | None,
+    pace: float,
 ) -> None:
     _, sumolib, _ = load_sumo()
     try:
@@ -70,13 +72,16 @@ def _simulate(
             if endpoint and client is not None and events:
                 delivered = post_events(client, endpoint, events, config, jitter_rng)
                 delivery_failed = delivery_failed or not delivered
+            if pace:
+                time.sleep(pace)
 
     if delivery_failed:
         raise RuntimeError("Bazı olaylar gönderilemedi. Yerel ölçümler kaydedildi.")
 
 
 def run(
-    scenario: Scenario, output: Path, endpoint: str | None = None, client: httpx.Client | None = None
+    scenario: Scenario, output: Path, endpoint: str | None = None, client: httpx.Client | None = None,
+    pace: float = 0.0,
 ) -> None:
     """Koşuyu yeni veya boş dizinde başlatır. Dışarıdan verilen istemciyi kapatmaz."""
     if endpoint is not None:
@@ -101,7 +106,7 @@ def run(
     with path.open("x", encoding="utf-8") as stream:
         stream.write(_json(manifest))
     try:
-        _simulate(scenario, output, manifest, endpoint, client)
+        _simulate(scenario, output, manifest, endpoint, client, pace)
     except BaseException:
         manifest["status"] = "failed"
         raise
@@ -116,9 +121,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scenario", type=Path, default=DEFAULT_SCENARIO, help="Senaryo JSON dosyası.")
     parser.add_argument("--output", type=Path, required=True, help="Yeni veya boş çıktı dizini.")
     parser.add_argument("--endpoint", help="İsteğe bağlı telemetri alım adresi (tekil veya /batch).")
+    parser.add_argument("--pace", type=float, default=0.0,
+                        help="Her ölçüm örneğinden sonra gerçek saniye olarak bekleme. Sonuçları değiştirmez.")
     args = parser.parse_args(argv)
+    if args.pace < 0:
+        parser.error("--pace negatif olamaz.")
     try:
-        run(load_scenario(args.scenario), args.output, args.endpoint)
+        run(load_scenario(args.scenario), args.output, args.endpoint, pace=args.pace)
     except KeyboardInterrupt:
         return 130
     except (ValueError, FileNotFoundError) as exc:

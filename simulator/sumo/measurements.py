@@ -31,6 +31,11 @@ class Sensor:
     speed_limit_mps: float | None
 
 
+def sensor_id(zone_id: str, edge_id: str) -> str:
+    """Yönlü yol parçasının sensör kimliği. Telemetri ve harita aynı kimliği kullanır."""
+    return f"sumo:{zone_id}:{uuid5(NAMESPACE_URL, edge_id).hex}"
+
+
 def build_sensors(
     net, edge_ids: Iterable[str], zone_id: str, geo: Callable[[float, float], tuple[float, float]]
 ) -> dict[str, Sensor]:
@@ -59,9 +64,8 @@ def build_sensors(
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise ValueError(f"Geçersiz WGS84 konumu: {edge_id}")
         limit = edge.getSpeed()
-        sensor_id = f"sumo:{zone_id}:{uuid5(NAMESPACE_URL, edge_id).hex}"
         sensors[edge_id] = Sensor(
-            sensor_id, zone_id, lat, lon, length,
+            sensor_id(zone_id, edge_id), zone_id, lat, lon, length,
             limit if limit is not None and isfinite(limit) and limit > 0 else None,
         )
     return sensors

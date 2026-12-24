@@ -905,6 +905,208 @@
           }
         }
       }
+    },
+    "RoadCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "attribution",
+        "features"
+      ],
+      "properties": {
+        "type": {
+          "const": "FeatureCollection"
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "geometry",
+              "properties"
+            ],
+            "properties": {
+              "type": {
+                "const": "Feature"
+              },
+              "geometry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "coordinates"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "LineString"
+                  },
+                  "coordinates": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sensor_id",
+                  "edge_id",
+                  "length_m"
+                ],
+                "properties": {
+                  "sensor_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "edge_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "length_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "MapTrafficReading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sensor_id",
+        "zone_id",
+        "timestamp",
+        "location",
+        "metrics"
+      ],
+      "properties": {
+        "sensor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp": {
+          "$ref": "#/$defs/UtcTimestamp"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "metrics": {
+          "$ref": "#/$defs/TrafficMetrics"
+        }
+      }
+    },
+    "MapTrafficResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latest_timestamp",
+        "sensor_count",
+        "vehicle_count",
+        "avg_speed_kmh",
+        "avg_congestion_index",
+        "items"
+      ],
+      "properties": {
+        "latest_timestamp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UtcTimestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sensor_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vehicle_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "avg_speed_kmh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "avg_congestion_index": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MapTrafficReading"
+          }
+        }
+      }
+    },
+    "MapAlert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anomaly",
+        "location"
+      ],
+      "properties": {
+        "anomaly": {
+          "$ref": "#/$defs/AnomalyResult"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        }
+      }
+    },
+    "MapAlertsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "count"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MapAlert"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   },
   "x-api-endpoints": {
@@ -1109,6 +1311,83 @@
         },
         "422": {
           "description": "Şema veya alan doğrulama hatası",
+          "schema": "#/$defs/ErrorResponse"
+        }
+      }
+    },
+    "GET /api/v1/map/roads": {
+      "method": "GET",
+      "path": "/api/v1/map/roads",
+      "summary": "Harita için yol parçalarını GeoJSON olarak verir.",
+      "consumer": "dashboard",
+      "query_params": {},
+      "request_schema": null,
+      "responses": {
+        "200": {
+          "description": "Başarılı",
+          "schema": "#/$defs/RoadCollection"
+        },
+        "503": {
+          "description": "Yol dosyası hazır değil",
+          "schema": "#/$defs/ErrorResponse"
+        }
+      }
+    },
+    "GET /api/v1/map/traffic": {
+      "method": "GET",
+      "path": "/api/v1/map/traffic",
+      "summary": "Trafik sensörü başına son ölçüm ve toplam göstergeler.",
+      "consumer": "dashboard",
+      "query_params": {
+        "zone_id": {
+          "type": "string",
+          "required": false,
+          "description": "Bölge kimliği filtresi"
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "default": 0,
+          "required": false,
+          "description": "En yeni trafik olayına göre en büyük yaş"
+        }
+      },
+      "request_schema": null,
+      "responses": {
+        "200": {
+          "description": "Başarılı",
+          "schema": "#/$defs/MapTrafficResponse"
+        },
+        "422": {
+          "description": "Geçersiz sorgu parametresi",
+          "schema": "#/$defs/ErrorResponse"
+        }
+      }
+    },
+    "GET /api/v1/map/alerts": {
+      "method": "GET",
+      "path": "/api/v1/map/alerts",
+      "summary": "Konumu eklenmiş anomaliler, detected_at azalan sırada.",
+      "consumer": "dashboard",
+      "query_params": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100,
+          "required": false,
+          "description": "En fazla kayıt"
+        }
+      },
+      "request_schema": null,
+      "responses": {
+        "200": {
+          "description": "Başarılı",
+          "schema": "#/$defs/MapAlertsResponse"
+        },
+        "422": {
+          "description": "Geçersiz sorgu parametresi",
           "schema": "#/$defs/ErrorResponse"
         }
       }

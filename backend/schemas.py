@@ -449,6 +449,49 @@ class AnomalyListResponse(BaseModel):
     filters: AnomalyQueryFilters
 
 
+class MapTrafficReading(BaseModel):
+    """Bir trafik sensörünün son ölçümü (`$defs.MapTrafficReading`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sensor_id: str
+    zone_id: str
+    timestamp: UtcTimestampStr
+    location: Location
+    metrics: TrafficMetrics
+
+
+class MapTrafficResponse(BaseModel):
+    """`GET /api/v1/map/traffic` yanıtı."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    latest_timestamp: UtcTimestampStr | None
+    sensor_count: StrictInteger = Field(..., ge=0)
+    vehicle_count: StrictInteger = Field(..., ge=0)
+    avg_speed_kmh: StrictNumber | None
+    avg_congestion_index: StrictNumber | None
+    items: list[MapTrafficReading]
+
+
+class MapAlert(BaseModel):
+    """Konumu eklenmiş anomali kaydı (`$defs.MapAlert`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    anomaly: AnomalyRecord
+    location: Location
+
+
+class MapAlertsResponse(BaseModel):
+    """`GET /api/v1/map/alerts` yanıtı."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[MapAlert]
+    count: StrictInteger = Field(..., ge=0)
+
+
 class ZoneSummary(BaseModel):
     """Bölge bazlı toplulaştırılmış durum özeti (`$defs.ZoneSummary`)."""
 

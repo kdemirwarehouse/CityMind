@@ -84,6 +84,9 @@ jobs:
           python -m simulator.main --ticks 2 --interval 0 --seed 42 > /dev/null
           python -m ml.demo > /dev/null
 
+      - name: Harita ekranı hesaplarını doğrula
+        run: node --test tests/dashboard_logic.test.js
+
       - name: Run integration and unit tests
         run: python -m pytest -v tests/
 
@@ -103,7 +106,7 @@ jobs:
       - name: Çevrimdışı ağda SUMO ve backend akışını doğrula
         run: |
           python -c "from simulator.sumo.runtime import load_sumo; load_sumo()"
-          python -m pytest -v tests/test_traffic_e2e.py
+          python -m pytest -v tests/test_traffic_e2e.py tests/test_map_geojson.py
       - name: README görsel betiğini doğrula
         run: |
           python -m pip install -r requirements-docs.txt

@@ -11,6 +11,7 @@ import logging
 import threading
 from collections import deque
 from collections.abc import Sequence
+from datetime import timedelta
 
 from backend.schemas import (
     AirQualityMetrics,
@@ -21,6 +22,10 @@ from backend.schemas import (
     EnergyMetrics,
     EnergyTypeStats,
     IngestResponse,
+    MapAlert,
+    MapAlertsResponse,
+    MapTrafficReading,
+    MapTrafficResponse,
     SensorType,
     SensorTypeStats,
     Severity,
@@ -199,6 +204,56 @@ class TelemetryStore:
             reverse=True,
         )
         return [pair[1] for pair in indexed[:limit]]
+
+    def get_map_traffic(self, zone_id: str | None = None, max_age_seconds: int = 0) -> MapTrafficResponse:
+        """Sensör başına son trafik ölçümü. Yaş, en yeni olayın veri zamanına göredir (ADR-0007)."""
+        with self._lock:
+            traffic = [
+                (parse_utc_timestamp(event.timestamp), event)
+                for event in self._telemetry_buffer
+                if event.sensor_type == "traffic" and (zone_id is None or event.zone_id == zone_id)
+            ]
+        latest = {}
+        for moment, event in sorted(traffic, key=lambda pair: pair[0]):
+            latest[event.sensor_id] = (moment, event)
+        newest = max(latest.values(), key=lambda pair: pair[0], default=None)
+        current = sorted(
+            (event for moment, event in latest.values()
+             if moment >= newest[0] - timedelta(seconds=max_age_seconds)),
+            key=lambda event: event.sensor_id,
+        )
+        vehicles = sum(event.metrics.vehicle_count for event in current)
+        return MapTrafficResponse(
+            latest_timestamp=newest[1].timestamp if newest else None,
+            sensor_count=len(current),
+            vehicle_count=vehicles,
+            avg_speed_kmh=(
+                round(sum(e.metrics.avg_speed_kmh * e.metrics.vehicle_count for e in current) / vehicles, 2)
+                if vehicles else None
+            ),
+            avg_congestion_index=(
+                round(sum(e.metrics.congestion_index for e in current) / len(current), 2)
+                if current else None
+            ),
+            items=[
+                MapTrafficReading(
+                    sensor_id=e.sensor_id, zone_id=e.zone_id, timestamp=e.timestamp,
+                    location=e.location, metrics=e.metrics,
+                )
+                for e in current
+            ],
+        )
+
+    def get_map_alerts(self, limit: int = 100) -> MapAlertsResponse:
+        """Olayı hâlâ bellekte olan anomalileri konumlarıyla döndürür."""
+        records = self.get_anomalies(limit=self._max_anomalies)
+        with self._lock:
+            events = {r.event_id: self._telemetry_by_id.get(r.event_id) for r in records}
+        items = [
+            MapAlert(anomaly=r, location=events[r.event_id].location)
+            for r in records if r.is_anomaly and events[r.event_id] is not None
+        ][:limit]
+        return MapAlertsResponse(items=items, count=len(items))
 
     def get_zone_metric_averages(self) -> dict[str, dict[str, float | None]]:
         """Her bölge için sensörlerin en güncel ölçümlerine dayalı metrik ortalamalarını hesaplar."""
