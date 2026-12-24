@@ -85,6 +85,13 @@ sentetiktir.** Bu koşuda anomali uyarısı çıkmadı. © OpenStreetMap contrib
 [sinyaller.json](docs/images/sinyaller.json) dosyasındadır. Konumlar sahada
 doğrulanmadı. Ayrıntılar [pilot raporunda](docs/firat-pilot.md).
 
+![sumo-gui: kuyruk kuralıyla yönetilen kavşak grubu](docs/images/sumo-gui.png)
+
+`sumo-gui` görüntüsü: kuyruk kuralıyla yönetilen C grubu (K8–K10) çevresi.
+Kırmızı ve yeşil çizgiler ışıkların o anki durumudur; araçlar 3 kat büyük
+çizilmiştir. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Yeniden almak için (masaüstü oturumu gerekir): `python -m scripts.gui_snapshot`.
+
 ### Dört talep profili
 
 ![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](docs/images/profiller.png)
