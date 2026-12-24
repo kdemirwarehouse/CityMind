@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import signal
 import sys
@@ -95,7 +96,8 @@ def _post_with_retry(
     attempt = 0
     while True:
         try:
-            response = client.post(url, json=payload)
+            key = os.getenv("CITYMIND_API_KEY")
+            response = client.post(url, json=payload, headers={"X-API-Key": key} if key else None)
             if response.status_code in (200, 201, 202):
                 return True
 
