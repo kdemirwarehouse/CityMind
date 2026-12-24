@@ -99,7 +99,7 @@ def controlled_lights(analysis: dict) -> list[str]:
 
 
 def compare(scenario: Scenario, output: Path, profiles=PROFILES, seeds=SEEDS,
-            policy: dict | None = None) -> dict:
+            policy: dict | None = None, workers: int = 3) -> dict:
     """Her profil ve tohum için iki yöntemi aynı rota dosyasıyla koşturur."""
     if not scenario.network.is_file():
         raise FileNotFoundError(f"SUMO ağı yok: {scenario.network}")
@@ -118,7 +118,7 @@ def compare(scenario: Scenario, output: Path, profiles=PROFILES, seeds=SEEDS,
             generate_routes(net, case, routes)
             cases.extend((profile, seed, method, case, routes) for method in methods)
     # Koşular birbirinden bağımsızdır; sıra ve sonuçlar işçi sayısından etkilenmez.
-    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+    with ProcessPoolExecutor(max_workers=min(workers, os.cpu_count() or 1)) as pool:
         futures = [pool.submit(simulate, case, routes, lights, method, policy)
                    for _, _, method, case, routes in cases]
         runs = [
@@ -143,10 +143,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scenario", type=Path, default=DEFAULT_SIGNALS)
     parser.add_argument("--output", type=Path, default=Path("build/signal-compare"))
     parser.add_argument("--policy", type=Path, default=POLICY, help="RL tablosu; dosya yoksa RL atlanır")
+    parser.add_argument("--workers", type=int, default=3, help="aynı anda koşu; bellek azsa düşürün")
     args = parser.parse_args(argv)
     try:
         policy = json.loads(args.policy.read_text(encoding="utf-8")) if args.policy.is_file() else None
-        results = compare(load_scenario(args.scenario), args.output, policy=policy)
+        results = compare(load_scenario(args.scenario), args.output, policy=policy, workers=args.workers)
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     print(f"{args.output / 'results.json'}: {len(results['runs'])} koşu")
