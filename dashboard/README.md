@@ -25,6 +25,13 @@ Her koşu için yeni veya boş bir `--output` dizini seçin. Yeni koşudan önce
 backend'i yeniden başlatın: koşular aynı simülasyon saatini kullandığından eski
 ölçümler yenileriyle karışır.
 
+## Tekrar oynatma
+
+Bitmiş bir koşuyu izlemek için "Bitmiş koşuyu aç" ile çıktı dizinindeki
+`telemetry.jsonl` dosyasını seçin; "Oynat/Durdur" ve zaman çubuğunu kullanın.
+Dosya tarayıcıda okunur, sunucuya gönderilmez. Anomaliler gösterilmez; aracı
+olmayan örnek anları olay üretmediği için zaman çubuğunda yer almaz.
+
 ## Testler
 
 ```sh
