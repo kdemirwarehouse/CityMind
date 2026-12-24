@@ -17,6 +17,8 @@ class Demand:
     profile: str
     count: int
     interval_seconds: int
+    pattern: str = "local"
+    min_trip_m: int = 1500
 
 
 @dataclass(frozen=True)
@@ -30,8 +32,9 @@ class Scenario:
 
 
 def _load_demand(data: object, duration_seconds: int) -> Demand:
-    if not isinstance(data, dict) or data.keys() - {"profile", "count", "interval_seconds"}:
-        raise ValueError("demand yalnızca profile, count ve interval_seconds içerebilir.")
+    allowed = {"profile", "count", "interval_seconds", "pattern", "min_trip_m"}
+    if not isinstance(data, dict) or data.keys() - allowed:
+        raise ValueError(f"demand yalnızca {', '.join(sorted(allowed))} içerebilir.")
     profile = data.get("profile")
     if not isinstance(profile, str) or profile not in PROFILE_INTERVALS:
         raise ValueError("demand.profile normal, morning, evening veya low olmalı.")
@@ -44,7 +47,13 @@ def _load_demand(data: object, duration_seconds: int) -> Demand:
     count = data.get("count", capacity)
     if type(count) is not int or not 1 <= count <= capacity:
         raise ValueError(f"Bu süre ve kalkış aralığında demand.count 1..{capacity} arasında tamsayı olmalı.")
-    return Demand(profile, count, interval)
+    pattern = data.get("pattern", "local")
+    if pattern not in ("local", "arterial"):
+        raise ValueError("demand.pattern local veya arterial olmalı.")
+    min_trip = data.get("min_trip_m", 1500)
+    if type(min_trip) is not int or min_trip <= 0:
+        raise ValueError("demand.min_trip_m pozitif tam metre olmalı.")
+    return Demand(profile, count, interval, pattern, min_trip)
 
 
 def load_scenario(path: Path = DEFAULT_SCENARIO) -> Scenario:
