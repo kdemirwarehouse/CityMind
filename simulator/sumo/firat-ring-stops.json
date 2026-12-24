@@ -1,0 +1,138 @@
+{
+ "attribution": "© OpenStreetMap contributors",
+ "order_source": "https://www.elazigfirat.com/haber/19452482/elazig-firat-universitesi-otobus-saatleri-ve-guzergahi-ne-sekilde",
+ "stops": [
+  {
+   "osm_node": "10568406973",
+   "name": "Rektörlük Kampüsü Kapısı",
+   "lat": 38.6776162,
+   "lon": 39.2055141
+  },
+  {
+   "osm_node": "10568406972",
+   "name": "Rektörlük",
+   "lat": 38.6782937,
+   "lon": 39.2029473
+  },
+  {
+   "osm_node": "11895621441",
+   "name": "Fen Fakültesi Karşısı",
+   "lat": 38.6806283,
+   "lon": 39.2012572
+  },
+  {
+   "osm_node": "11895621454",
+   "name": "Teknolojik Fakültesi Karşısı",
+   "lat": 38.6806396,
+   "lon": 39.1970358
+  },
+  {
+   "osm_node": "10568406977",
+   "name": "Spor Salonu",
+   "lat": 38.682567,
+   "lon": 39.194316
+  },
+  {
+   "osm_node": "11895621455",
+   "name": "Spor Bilimleri Fakültesi",
+   "lat": 38.6821759,
+   "lon": 39.1931195
+  },
+  {
+   "osm_node": "10568406976",
+   "name": "Hayvan Hastanesi",
+   "lat": 38.6821073,
+   "lon": 39.192322
+  },
+  {
+   "osm_node": "11895621456",
+   "name": "Eğitim Fakültesi",
+   "lat": 38.6804425,
+   "lon": 39.1945385
+  },
+  {
+   "osm_node": "10568851488",
+   "name": "Fethi Sekin Mesire Alanı",
+   "lat": 38.6765493,
+   "lon": 39.1950822
+  },
+  {
+   "osm_node": "10568851481",
+   "name": "Mühendislikler",
+   "lat": 38.6763056,
+   "lon": 39.1918127
+  },
+  {
+   "osm_node": "10568851483",
+   "name": "İhaliyat Fakültesi",
+   "lat": 38.6763196,
+   "lon": 39.1890208
+  },
+  {
+   "osm_node": "10568851484",
+   "name": "Atatürk Kültür Merkezi",
+   "lat": 38.6742263,
+   "lon": 39.1898353
+  },
+  {
+   "osm_node": "10568851445",
+   "name": "Bilgisayar Mühendisliği",
+   "lat": 38.6727016,
+   "lon": 39.1883167
+  },
+  {
+   "osm_node": "10568851444",
+   "name": "Sare Öğrenci Yurdu",
+   "lat": 38.6743332,
+   "lon": 39.1847124
+  },
+  {
+   "osm_node": "10568851486",
+   "name": "Bilgisayar Mühendisliği",
+   "lat": 38.6728426,
+   "lon": 39.1881823
+  },
+  {
+   "osm_node": "10568851482",
+   "name": "Mimarlık Fakültesi",
+   "lat": 38.6769753,
+   "lon": 39.1911953
+  },
+  {
+   "osm_node": "10568851487",
+   "name": "Fethi Sekin Mesire Alanı",
+   "lat": 38.6763851,
+   "lon": 39.1952753
+  },
+  {
+   "osm_node": "10568406978",
+   "name": "Fübap Kavşağı",
+   "lat": 38.6781221,
+   "lon": 39.1994354
+  },
+  {
+   "osm_node": "10568406975",
+   "name": "Teknoloji Fakültesi Çarşı",
+   "lat": 38.6803957,
+   "lon": 39.1972384
+  },
+  {
+   "osm_node": "11895621440",
+   "name": "Fen Fakültesi",
+   "lat": 38.6804965,
+   "lon": 39.2014335
+  },
+  {
+   "osm_node": "10568406971",
+   "name": "Rektörlük",
+   "lat": 38.6781651,
+   "lon": 39.2017067
+  },
+  {
+   "osm_node": "10568406973",
+   "name": "Rektörlük Kampüsü Kapısı",
+   "lat": 38.6776162,
+   "lon": 39.2055141
+  }
+ ]
+}
