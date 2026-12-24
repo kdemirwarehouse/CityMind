@@ -87,7 +87,7 @@ def plot(runs: list[dict], summary: dict, caption: str, target: Path) -> None:
             # Her tohum ayrı nokta: ortalamanın arkasındaki yayılım görünsün.
             for i, profile in enumerate(profiles):
                 points = [r[key] for r in runs if r["profile"] == profile and r["method"] == method]
-                ax.scatter([i + offset] * len(points), points, s=9, color=TEXT, alpha=0.45, zorder=3)
+                ax.scatter([i + offset + 0.33 * width] * len(points), points, s=9, color=TEXT, alpha=0.45, zorder=3)
         ax.set_title(f"{title} ({'yüksek' if higher else 'düşük'} iyi)", color=TEXT, fontsize=11)
         ax.set_xticks(range(len(profiles)), profiles)
         ax.grid(axis="y", color=GRID, linewidth=0.8)
