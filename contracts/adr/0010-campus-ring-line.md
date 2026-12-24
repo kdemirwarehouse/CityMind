@@ -1,0 +1,34 @@
+# ADR-0010 — Kampüs ring hattı
+
+**Kabul edildi · 2026-12-24**
+
+## Soru
+
+Ring ne sıklıkla kalkarsa yolcu ne kadar bekler? Kuyruğa göre ışık kontrolü
+ring turunu etkiler mi?
+
+## Gerçek olan ve olmayan
+
+| Girdi | Kaynak |
+| --- | --- |
+| Durak adları ve konumları | OpenStreetMap `highway=bus_stop` (© OpenStreetMap contributors) |
+| Durak sırası | [Elazığ Fırat haberi](https://www.elazigfirat.com/haber/19452482/elazig-firat-universitesi-otobus-saatleri-ve-guzergahi-ne-sekilde), 2 Mart 2024, güncelleme 19 Şubat 2025 |
+| Duraklar arası yol | SUMO ağında en kısa yol; resmi güzergâh değildir |
+| Sefer sıklığı, yolcu sayısı, bekleme süresi, kapasite | **Sentetik varsayım** |
+
+Haber, listenin ring hattına mı yoksa bütün hatlara mı ait olduğunu açıkça
+söylemez ve resmi EBUAŞ durak listesi bulunamadı. Yalnızca kampüs içinde kalan
+ve OSM'de karşılığı olan duraklar kullanılır. Hat, rektörlük kapısından başlayıp
+aynı kapıda biter.
+
+## Senaryo (sonuçlar görülmeden sabitlenmiştir)
+
+- Süre 4500 s. Arka plan trafiği ADR-0008 `arterial`, `morning` (2 s'de bir).
+- Otobüs 0. saniyeden itibaren 5, 10 veya 15 dakikada bir kalkar; durakta 20 s
+  durur, 80 yolcu alır.
+- 900-2700. saniyeler arasında 10 saniyede bir yolcu gelir. Biniş ve iniş
+  durağı tohuma göre seçilir; iniş her zaman hattın ilerisindedir.
+- Işık yöntemi sabit süreli ve kuyruğa göre (ADR-0008). Tohumlar 1-10.
+- Ölçütler: durakta ortalama bekleme, araçta ortalama süre, yolculuğu
+  tamamlayan yolcu, otobüs tur süresi ve sıklığı sağlamak için gereken araç
+  sayısı (`tur süresi / sıklık`, yukarı yuvarlanır).
