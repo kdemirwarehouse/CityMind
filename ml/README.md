@@ -2,7 +2,7 @@
 
 Bu modül, **CityMind** akıllı şehir platformundaki trafik (`traffic`), hava kalitesi (`air_quality`) ve enerji (`energy`) sensörlerinden gelen canlı veya yığın telemetri akışları üzerinde düşük gecikmeli, sayısal olarak güvenli **anomali tespiti** gerçekleştirir.
 
-Tüm girdi ve çıktı modelleri [contracts/telemetry_schema.json](file:///c:/Users/Kadir/Downloads/CityMind/contracts/telemetry_schema.json) (`schema_version: "1.0.0"`) kontratındaki `TelemetryEvent` ve `$defs.AnomalyResult` tanımlarıyla birebir uyumludur.
+Tüm girdi ve çıktı modelleri [contracts/telemetry_schema.json](../contracts/telemetry_schema.json) (`schema_version: "1.0.0"`) kontratındaki `TelemetryEvent` ve `$defs.AnomalyResult` tanımlarıyla birebir uyumludur.
 
 ---
 

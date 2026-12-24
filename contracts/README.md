@@ -2,8 +2,8 @@
 
 Bu dizin, **CityMind** akıllı şehir platformundaki paralel geliştirilen bileşenlerin (`simulator/`, `backend/`, `ml/` ve `dashboard/`) %100 uyumlu çalışması için **tek doğruluk kaynağıdır (single source of truth)**.
 
-- Ana şema dosyası: [telemetry_schema.json](file:///c:/Users/Kadir/Downloads/CityMind/contracts/telemetry_schema.json) (`JSON Schema Draft 2020-12`)
-- Mimari karar kaydı: [0001-telemetry-and-api-contracts.md](file:///c:/Users/Kadir/Downloads/CityMind/contracts/adr/0001-telemetry-and-api-contracts.md)
+- Ana şema dosyası: [telemetry_schema.json](telemetry_schema.json) (`JSON Schema Draft 2020-12`)
+- Mimari karar kaydı: [0001-telemetry-and-api-contracts.md](adr/0001-telemetry-and-api-contracts.md)
 
 ---
 
