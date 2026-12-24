@@ -155,11 +155,11 @@ def _write_cars(scenario: Scenario, path: Path) -> None:
 
 
 def run_ring(scenario: Scenario, output: Path, plan: dict, lights: list[str],
-             headways=HEADWAYS_MIN, seeds=SEEDS, window=PASSENGER_WINDOW) -> dict:
+             headways=HEADWAYS_MIN, seeds=SEEDS, window=PASSENGER_WINDOW, workers: int = 8) -> dict:
     """Her sıklık, ışık yöntemi ve tohum aynı arka plan trafiğiyle koşar."""
     output.mkdir(parents=True, exist_ok=True)
     traffic = [(seed, with_profile(scenario, PROFILE, seed), output / f"cars-{seed}.rou.xml") for seed in seeds]
-    with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+    with ProcessPoolExecutor(max_workers=min(workers, os.cpu_count() or 1)) as pool:
         list(pool.map(_write_cars, [case for _, case, _ in traffic], [cars for _, _, cars in traffic]))
         cases = [(headway, method, seed, case, cars) for seed, case, cars in traffic
                  for headway in headways for method in METHODS]
@@ -182,18 +182,37 @@ def run_ring(scenario: Scenario, output: Path, plan: dict, lights: list[str],
     return results
 
 
+def merge(parts: list[dict]) -> dict:
+    """Tohum tohum alınan sonuçları birleştirir; ağ ve ayarlar aynı olmalıdır."""
+    head = {key: value for key, value in parts[0].items() if key != "runs"}
+    if any({key: value for key, value in part.items() if key != "runs"} != head for part in parts):
+        raise ValueError("Parçalar farklı ağ veya ayarlarla üretilmiş; çıktı dizinini temizleyin.")
+    return {**head, "runs": [run for part in parts for run in part["runs"]]}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", type=Path, default=DEFAULT_SIGNALS)
     parser.add_argument("--stops", type=Path, default=STOPS_FILE)
     parser.add_argument("--output", type=Path, default=Path("build/ring"))
+    parser.add_argument("--workers", type=int, default=3, help="aynı anda koşu; bellek azsa düşürün")
+    parser.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS),
+                        help="yalnızca bu tohumları koş; bitenler yeniden hesaplanmaz")
     args = parser.parse_args(argv)
     try:
         scenario = load_scenario(args.scenario)
         scenario = replace(scenario, run=replace(scenario.run, duration_seconds=DURATION_S))
         plan = plan_route(scenario.network, args.stops)
         lights = controlled_lights(analyze_net(scenario.network))
-        results = run_ring(scenario, args.output, plan, lights)
+        for seed in args.seeds:
+            part = args.output / f"seed-{seed}"
+            if not (part / "results.json").is_file():
+                run_ring(scenario, part, plan, lights, seeds=(seed,), workers=args.workers)
+                print(f"tohum {seed} bitti", flush=True)
+        done = sorted(args.output.glob("seed-*/results.json"), key=lambda p: int(p.parent.name.split("-")[1]))
+        results = merge([json.loads(p.read_text(encoding="utf-8")) for p in done])
+        (args.output / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n",
+                                                  encoding="utf-8")
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
     print(f"{args.output / 'results.json'}: {len(results['runs'])} koşu")

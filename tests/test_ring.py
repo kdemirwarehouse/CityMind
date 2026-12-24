@@ -84,3 +84,12 @@ def test_turnarounds_are_counted():
 
     assert turnarounds([edge("a", "b"), edge("b", "c")]) == 0
     assert turnarounds([edge("a", "b"), edge("b", "a"), edge("a", "d")]) == 1
+
+
+def test_partial_results_merge_only_when_settings_match():
+    from simulator.sumo.ring import merge
+
+    first, second = {"net_sha256": "a", "runs": [1]}, {"net_sha256": "a", "runs": [2]}
+    assert merge([first, second]) == {"net_sha256": "a", "runs": [1, 2]}
+    with pytest.raises(ValueError):
+        merge([first, {"net_sha256": "b", "runs": []}])
