@@ -4,6 +4,8 @@ COPY requirements*.txt ./
 
 # Yol ağını hazırlayan tek seferlik aşama (SUMO içerir).
 FROM base AS prepare
+RUN apt-get update && apt-get install -y --no-install-recommends libx11-6 libxext6 libxrender1 libgl1 libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir -r requirements-sumo.txt
 COPY simulator ./simulator
 COPY contracts ./contracts
