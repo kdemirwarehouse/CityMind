@@ -1,0 +1,93 @@
+{
+  "uyari": "Trafik talebi sentetiktir; gözlenen kampüs trafiğini göstermez.",
+  "atif": "© OpenStreetMap contributors",
+  "net_sha256": "827c719e238165dea2412611c4bdd5445513615893929aa1761be1dca9c7c0fd",
+  "duration_seconds": 900,
+  "seeds": 10,
+  "methods": [
+    "sabit",
+    "kuyruk"
+  ],
+  "profiles": {
+    "low": {
+      "sabit": {
+        "mean_waiting_s": 13.26,
+        "mean_queue": 1.11,
+        "arrived": 50.9,
+        "unfinished": 24.1
+      },
+      "kuyruk": {
+        "mean_waiting_s": 5.28,
+        "mean_queue": 0.45,
+        "arrived": 51.6,
+        "unfinished": 23.4,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 4,
+          "unfinished": 4
+        }
+      }
+    },
+    "normal": {
+      "sabit": {
+        "mean_waiting_s": 13.8,
+        "mean_queue": 2.31,
+        "arrived": 102.4,
+        "unfinished": 47.6
+      },
+      "kuyruk": {
+        "mean_waiting_s": 5.02,
+        "mean_queue": 0.85,
+        "arrived": 104.2,
+        "unfinished": 45.8,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 8,
+          "unfinished": 8
+        }
+      }
+    },
+    "evening": {
+      "sabit": {
+        "mean_waiting_s": 15.19,
+        "mean_queue": 5.08,
+        "arrived": 202,
+        "unfinished": 98
+      },
+      "kuyruk": {
+        "mean_waiting_s": 5.07,
+        "mean_queue": 1.71,
+        "arrived": 207.9,
+        "unfinished": 92.1,
+        "better_seeds": {
+          "mean_waiting_s": 10,
+          "mean_queue": 10,
+          "arrived": 9,
+          "unfinished": 9
+        }
+      }
+    },
+    "morning": {
+      "sabit": {
+        "mean_waiting_s": 18.06,
+        "mean_queue": 9.05,
+        "arrived": 296.3,
+        "unfinished": 153.7
+      },
+      "kuyruk": {
+        "mean_waiting_s": 9.09,
+        "mean_queue": 4.57,
+        "arrived": 302,
+        "unfinished": 148,
+        "better_seeds": {
+          "mean_waiting_s": 8,
+          "mean_queue": 8,
+          "arrived": 8,
+          "unfinished": 8
+        }
+      }
+    }
+  }
+}
