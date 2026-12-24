@@ -23,7 +23,7 @@ aynı kapıda biter.
 
 ## Senaryo (sonuçlar görülmeden sabitlenmiştir)
 
-- Süre 6300 s. Arka plan trafiği ADR-0008 `arterial`, `morning` (2 s'de bir).
+- Süre 6300 s. Arka plan trafiği ADR-0008 `arterial`, `normal` (6 s'de bir).
 - Otobüs 0. saniyeden itibaren 5, 10 veya 15 dakikada bir kalkar; durakta 20 s
   durur, 80 yolcu alır.
 - 1800-3600. saniyeler arasında (ilk otobüsler hattı dolaşmış olsun diye) 10 saniyede bir yolcu gelir. Biniş ve iniş
@@ -32,6 +32,13 @@ aynı kapıda biter.
 - Ölçütler: durakta ortalama bekleme, araçta ortalama süre, yolculuğu
   tamamlayan yolcu, otobüs tur süresi ve sıklığı sağlamak için gereken araç
   sayısı (`tur süresi / sıklık`, yukarı yuvarlanır).
+
+## Deneme sonrası değişiklik
+
+İlk plan arka plan trafiği için `morning` idi. Tek tohumluk deneme, 6300
+saniyede ağda kalıcı tıkanma oluştuğunu gösterdi (araç başına ortalama bekleme
+200-330 s). Ring sorusu tıkanmış ağda ölçülemeyeceği için `normal` profiline
+geçildi. Bu, ilk deneme sonucu görüldükten sonra yapılmış bir değişikliktir.
 
 ## Modelleme kararı
 
