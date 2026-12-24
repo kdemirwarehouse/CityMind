@@ -115,6 +115,14 @@ python -m scripts.ring_report
 sentetiktir.** Bu koşuda anomali uyarısı çıkmadı. © OpenStreetMap contributors.
 Çalıştırma adımları [ekran belgesindedir](dashboard/README.md).
 
+### Tekrar oynatma
+
+![Zaman çubuğuyla tekrar oynatılan koşunun harita ekranı](docs/images/tekrar-oynatma.png)
+
+`morning` profilli, ana yollar arası (`arterial`) talepli 900 saniyelik gerçek bir
+SUMO koşusunun 90 örneğinden 71.'si (tohum 42). **Trafik talebi sentetiktir.**
+© OpenStreetMap contributors. Kullanımı [ekran belgesindedir](dashboard/README.md).
+
 ### Yol ağı ve ışıklar
 
 ![Fırat Üniversitesi çevresindeki yol ağı ve trafik ışıkları](docs/images/harita.png)

@@ -8,6 +8,8 @@ header p { margin: 4px 0 0; color: #666666; font-size: 14px; }
 #tiles div { border: 1px solid #e0e0e0; border-radius: 6px; padding: 6px 14px; min-width: 170px; }
 #tiles span { display: block; font-size: 12px; color: #666666; }
 #tiles b { font-size: 24px; }
+#replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px 0; font-size: 13px; }
+#timeline { flex: 1; min-width: 160px; }
 #status { margin: 6px 16px; font-size: 13px; color: #666666; }
 #status.error { color: #b00020; font-weight: 600; }
 main { flex: 1; min-height: 0; display: flex; }

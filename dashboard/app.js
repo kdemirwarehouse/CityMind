@@ -1,7 +1,8 @@
 (function () {
   "use strict";
-  const { DENSITY_CLASSES, density, densityClass, totals } = CityLogic;
+  const { DENSITY_CLASSES, density, densityClass, totals, replayFrames } = CityLogic;
   const REFRESH_MS = 2000;
+  const PLAY_MS = 500;
   const $ = (id) => document.getElementById(id);
 
   const map = L.map("map", { preferCanvas: true }).setView([38.6725, 39.193], 14);
@@ -14,6 +15,8 @@
   const alertLayer = L.layerGroup().addTo(map);
   let roads = new Map();
   let fitted = false;
+  let frames = null; // doluysa tekrar oynatma açık, canlı veri çizilmez
+  let playTimer = null;
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -103,13 +106,77 @@
     $("legend").append(row);
   }
 
+  function stop() {
+    clearInterval(playTimer);
+    playTimer = null;
+    $("play").textContent = "Oynat";
+  }
+
+  function showFrame(index) {
+    $("timeline").value = index;
+    drawTraffic(frames[index]);
+    $("frame-time").textContent = `${index + 1}/${frames.length} · ${frames[index].timestamp}`;
+  }
+
+  $("run-file").addEventListener("change", async ({ target }) => {
+    const file = target.files[0];
+    if (!file) return;
+    stop();
+    try {
+      await loadRoads();
+      const loaded = replayFrames(await file.text());
+      if (!loaded.length) throw new Error("Dosyada trafik olayı yok.");
+      frames = loaded;
+    } catch (error) {
+      $("status").textContent = `Koşu açılamadı: ${error.message}`;
+      $("status").className = "error";
+      return;
+    }
+    $("timeline").max = frames.length - 1;
+    for (const id of ["play", "timeline", "live"]) $(id).disabled = false;
+    alertLayer.clearLayers();
+    $("alerts").replaceChildren(element("li", "Tekrar oynatmada anomali gösterilmez.", "empty"));
+    $("alert-count").textContent = "–";
+    $("status").textContent = `Tekrar oynatma: ${file.name}`;
+    $("status").className = "";
+    showFrame(0);
+  });
+
+  $("play").addEventListener("click", () => {
+    if (playTimer) return stop();
+    // Sondaysa baştan başla.
+    if (Number($("timeline").value) === frames.length - 1) showFrame(0);
+    $("play").textContent = "Durdur";
+    playTimer = setInterval(() => {
+      const next = Number($("timeline").value) + 1;
+      if (next < frames.length) showFrame(next);
+      if (next >= frames.length - 1) stop();
+    }, PLAY_MS);
+  });
+
+  $("timeline").addEventListener("input", () => {
+    stop();
+    showFrame(Number($("timeline").value));
+  });
+
+  $("live").addEventListener("click", () => {
+    stop();
+    frames = null;
+    $("run-file").value = "";
+    $("frame-time").textContent = "";
+    for (const id of ["play", "timeline", "live"]) $(id).disabled = true;
+    $("status").textContent = "Canlı veri bekleniyor…";
+  });
+
   async function refresh() {
+    if (frames) return setTimeout(refresh, REFRESH_MS);
     try {
       await loadRoads();
       const [traffic, alerts] = await Promise.all([
         getJson("/api/v1/map/traffic"),
         getJson("/api/v1/map/alerts"),
       ]);
+      if (frames) return setTimeout(refresh, REFRESH_MS); // yanıt beklenirken dosya açıldı
       drawTraffic(traffic);
       drawAlerts(alerts);
       $("status").textContent = traffic.latest_timestamp
