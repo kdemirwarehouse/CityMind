@@ -77,7 +77,7 @@ ML modülü (`ml/`) tarafından üretilen ve `POST /api/v1/anomalies` üzerinden
 | `sensor_type` | `string` | Evet | `"traffic" \| "air_quality" \| "energy"` |
 | `metric_name` | `string` | Evet | Tetikleyici metrik adı (örn. `pm25_ug_m3`, `load_kw` veya çok değişkenli modeller için `multivariate`) |
 | `value` | `number` | Evet | Gözlenen metrik değeri |
-| `baseline_mean` | `number \| null` | Evet | Kayan pencere taban çizgisi ortalaması (soğuk başlangıçta `null`) |
+| `baseline_mean` | `number \| null` | Evet | Beklenen taban değer (soğuk başlangıçta `null`, bkz. [ADR-0006](adr/0006-trend-aware-anomaly-score.md)) |
 | `score` | `number` (`float`) | Evet | Model anomali skoru (örn. mutlak Z-skoru veya `[0.0, 1.0]` normalize skor) |
 | `is_anomaly` | `boolean` | Evet | Anomali sınıflandırma bayrağı |
 | `severity` | `string` | Evet | `"none" \| "low" \| "medium" \| "high" \| "critical"` |
