@@ -1,0 +1,8 @@
+**
+!requirements*.txt
+!backend/**
+!ml/**
+!dashboard/**
+!simulator/**
+!contracts/**
+**/__pycache__

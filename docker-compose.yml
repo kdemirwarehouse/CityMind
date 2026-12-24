@@ -1,0 +1,34 @@
+services:
+  # Yol dosyası yoksa OpenStreetMap'ten indirip hazırlar, varsa hemen çıkar.
+  prepare:
+    build:
+      context: .
+      target: prepare
+    command:
+      - sh
+      - -c
+      - |
+        test -f build/firat-v2/roads.geojson && exit 0
+        test -f build/firat-v2/map.net.xml || python -m simulator.sumo.prepare --download --output build/firat-v2
+        python -m simulator.sumo.geojson
+    volumes:
+      - ./build:/app/build
+
+  backend:
+    build:
+      context: .
+      target: backend
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    environment:
+      CITYMIND_DB_PATH: /data/citymind.db
+      CITYMIND_API_KEY: ${CITYMIND_API_KEY:-}
+    ports:
+      - "127.0.0.1:${CITYMIND_PORT:-8000}:8000" # yalnızca bu bilgisayardan erişilir
+    volumes:
+      - ./build:/app/build:ro
+      - citymind-data:/data
+
+volumes:
+  citymind-data:
