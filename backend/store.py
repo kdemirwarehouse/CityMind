@@ -12,7 +12,9 @@ import threading
 from collections import deque
 from collections.abc import Sequence
 from datetime import timedelta
+from pathlib import Path
 
+from backend.persistence import SqliteLog
 from backend.schemas import (
     AirQualityMetrics,
     AirQualityTypeStats,
@@ -57,6 +59,7 @@ class TelemetryStore:
         max_telemetry: int = 10_000,
         max_anomalies: int = 5_000,
         detector: StreamingAnomalyDetector | None = None,
+        db_path: str | Path | None = None,
     ) -> None:
         if max_telemetry < 1:
             raise ValueError("max_telemetry en az 1 olmalıdır.")
@@ -76,6 +79,26 @@ class TelemetryStore:
 
         self._anomaly_buffer: deque[AnomalyRecord] = deque(maxlen=max_anomalies)
         self._anomalies_by_key: dict[tuple[str, str], AnomalyRecord] = {}
+
+        self._db = SqliteLog(db_path) if db_path else None
+        if self._db:
+            self._restore()
+
+    def _restore(self) -> None:
+        """Dosyadaki son kayıtları belleğe alır ve dedektör pencerelerini kurar (ADR-0011)."""
+        for event in self._db.latest_events(self._max_telemetry):
+            self._insert_telemetry_unlocked(event)
+            try:
+                self._detector.evaluate_event(event.model_dump())  # sonuçlar zaten kayıtlı
+            except Exception:
+                logger.exception("Dedektör ısıtma başarısız: event_id=%s", event.event_id)
+        for record in self._db.latest_anomalies(self._max_anomalies):
+            self._anomaly_buffer.append(record)
+            self._anomalies_by_key[(record.event_id, record.metric_name)] = record
+
+    def close(self) -> None:
+        if self._db:
+            self._db.close()
 
     @property
     def max_telemetry(self) -> int:
@@ -115,6 +138,8 @@ class TelemetryStore:
         """Olayları atomik ve idempotent saklar, yalnızca yeni olanları değerlendirir."""
         with self._ingest_lock:
             with self._lock:
+                if self._db:  # önce dosya: yazılamazsa bellek değişmez
+                    events = self._db.add_events(events)
                 accepted = [event for event in events if self._insert_telemetry_unlocked(event)]
                 response = IngestResponse(
                     accepted=len(accepted),
@@ -167,6 +192,11 @@ class TelemetryStore:
             existing = self._anomalies_by_key.get(key)
             if existing is not None:
                 return existing
+
+            if self._db:
+                stored = self._db.add_anomaly(record)
+                if stored is not record:
+                    return stored
 
             if len(self._anomaly_buffer) == self._max_anomalies:
                 evicted = self._anomaly_buffer.popleft()
@@ -548,6 +578,8 @@ class TelemetryStore:
             self._telemetry_by_id.clear()
             self._anomaly_buffer.clear()
             self._anomalies_by_key.clear()
+            if self._db:
+                self._db.clear()
 
 
 InMemoryStore = TelemetryStore
