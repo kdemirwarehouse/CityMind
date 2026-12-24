@@ -428,7 +428,7 @@ def create_app(
         zone_id: Annotated[
             str | None, Query(min_length=1, max_length=64, pattern=IDENTIFIER_PATTERN)
         ] = None,
-        max_age_seconds: Annotated[int, Query(ge=0, le=3600)] = 30,
+        max_age_seconds: Annotated[int, Query(ge=0, le=3600)] = 0,
     ) -> MapTrafficResponse:
         return active_store.get_map_traffic(zone_id, max_age_seconds)
 

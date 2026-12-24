@@ -205,7 +205,7 @@ class TelemetryStore:
         )
         return [pair[1] for pair in indexed[:limit]]
 
-    def get_map_traffic(self, zone_id: str | None = None, max_age_seconds: int = 30) -> MapTrafficResponse:
+    def get_map_traffic(self, zone_id: str | None = None, max_age_seconds: int = 0) -> MapTrafficResponse:
         """Sensör başına son trafik ölçümü. Yaş, en yeni olayın veri zamanına göredir (ADR-0007)."""
         with self._lock:
             traffic = [

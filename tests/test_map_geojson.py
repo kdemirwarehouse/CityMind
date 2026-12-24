@@ -55,5 +55,10 @@ def test_run_readings_match_exported_roads(sumo_dir):
     with TestClient(create_app(TelemetryStore())) as client:
         run(scenario, sumo_dir / "out", "http://testserver/api/v1/telemetry/batch", client)
         data = client.get("/api/v1/map/traffic", params={"max_age_seconds": 3600}).json()
+        now = client.get("/api/v1/map/traffic").json()
     assert data["items"]
+    # Harita, son ölçüm anında ağda olandan fazla araç gösteremez.
+    rows = [json.loads(line) for line in (sumo_dir / "out" / "kpi.jsonl").read_text(encoding="utf-8").splitlines()]
+    last = next(row for row in reversed(rows) if row["timestamp"] == now["latest_timestamp"])
+    assert 0 < now["vehicle_count"] <= last["active_vehicles"]
     assert {item["sensor_id"] for item in data["items"]} <= set(by_sensor)

@@ -19,9 +19,10 @@ Mevcut uçlar ve telemetri v1 değişmez. Üç salt okunur uç eklenir. Şemalar
 | `GET /api/v1/map/traffic` | Trafik sensörü başına son ölçüm ve toplam göstergeler |
 | `GET /api/v1/map/alerts` | Konumu eklenmiş anomaliler |
 
-- "Şu an", duvar saati değil **veri zamanıdır**: en yeni trafik olayının
-  damgasından `max_age_seconds` (varsayılan 30, 0-3600) eskisi gösterilmez.
-  Araç olmayan parça olay üretmediği için eski değeri bu sürede düşer.
+- "Şu an", duvar saati değil **veri zamanıdır**. Varsayılan olarak yalnızca en
+  yeni trafik damgasını taşıyan ölçümler gösterilir (`max_age_seconds` = 0,
+  en çok 3600). Daha geniş bir pencere, hareket eden aracı eski parçalarında da
+  sayar.
 - Yoğunluk ekranda `vehicle_count / (length_m / 1000)` (araç/km) olarak
   hesaplanır. Şerit sayısı hesaba katılmaz.
 - Ortalama hız araç sayısıyla ağırlıklıdır. Araç yoksa `null`.

@@ -1348,7 +1348,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 3600,
-          "default": 30,
+          "default": 0,
           "required": false,
           "description": "En yeni trafik olayına göre en büyük yaş"
         }

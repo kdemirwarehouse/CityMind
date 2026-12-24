@@ -50,11 +50,12 @@ def test_traffic_keeps_latest_recent_reading_per_sensor(client):
     client.post("/api/v1/telemetry/batch", json={"events": events})
     data = client.get("/api/v1/map/traffic").json()
     check(data, "MapTrafficResponse")
-    assert [(i["sensor_id"], i["metrics"]["vehicle_count"]) for i in data["items"]] == [("a", 3), ("b", 1)]
-    assert (data["vehicle_count"], data["avg_speed_kmh"]) == (4, 30.0)
+    # Varsayılan: yalnızca en yeni ölçüm anı.
+    assert [(i["sensor_id"], i["metrics"]["vehicle_count"]) for i in data["items"]] == [("a", 3)]
     assert data["latest_timestamp"] == "2026-12-22T09:01:40Z"
-    narrow = client.get("/api/v1/map/traffic", params={"max_age_seconds": 0}).json()
-    assert narrow["sensor_count"] == 1
+    wide = client.get("/api/v1/map/traffic", params={"max_age_seconds": 30}).json()
+    assert [(i["sensor_id"], i["metrics"]["vehicle_count"]) for i in wide["items"]] == [("a", 3), ("b", 1)]
+    assert (wide["vehicle_count"], wide["avg_speed_kmh"]) == (4, 30.0)
 
 
 def test_alerts_carry_the_event_location(client):
