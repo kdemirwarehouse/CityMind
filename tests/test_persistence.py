@@ -44,7 +44,7 @@ def test_anomalies_survive_restart(tmp_path):
     path = tmp_path / "citymind.db"
     record = AnomalyRecord(
         event_id=event(1).event_id, sensor_id="traffic-1", zone_id="zone-a", sensor_type="traffic",
-        metric_name="vehicle_count", value=999.0, is_anomaly=True, score=10.0, severity="high",
+        metric_name="vehicle_count", value=999.0, is_anomaly=True, score=10.0, severity="high", baseline_mean=10.0,
         reason="test", detected_at="2026-12-25T00:00:01Z",
     )
     store = TelemetryStore(db_path=path)
