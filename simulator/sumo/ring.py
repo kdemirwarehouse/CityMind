@@ -30,6 +30,8 @@ SEEDS = tuple(range(1, 11))
 PROFILE = "normal"
 PASSENGER_WINDOW = (1800, 3600)
 PASSENGER_EVERY_S = 10
+# Bu kadar kesintisiz duran otobüs kilitlenmiş sayılır.
+STUCK_AFTER_S = 600
 CAPACITY = 80
 DWELL_S = 20
 LINE = "ring"
@@ -97,11 +99,16 @@ def measure(trips: Path, demand: list[tuple], duration_s: int, headway_s: int) -
              if v.get("id").startswith(f"{LINE}-") and float(v.get("arrival")) >= 0]
     cars = [float(v.get("waitingTime")) for v in vehicles if not v.get("id").startswith(f"{LINE}-")]
     tour = fsum(tours) / len(tours) if tours else None
+    stuck = sum(
+        v.get("id").startswith(f"{LINE}-") and float(v.get("arrival")) < 0
+        and float(v.get("waitingTime")) - float(v.get("stopTime", 0)) > STUCK_AFTER_S
+        for v in vehicles
+    )
     return {
         "passengers": len(demand), "boarded": boarded, "completed": len(in_vehicle),
         "mean_wait_s": fsum(waiting) / len(waiting),
         "mean_ride_s": fsum(in_vehicle) / len(in_vehicle) if in_vehicle else None,
-        "tours": len(tours), "mean_tour_s": tour,
+        "tours": len(tours), "mean_tour_s": tour, "stuck_buses": stuck,
         "buses_needed": ceil(tour / headway_s) if tour else None,
         "car_mean_waiting_s": fsum(cars) / len(cars) if cars else 0.0,
     }
