@@ -23,12 +23,18 @@ aynı kapıda biter.
 
 ## Senaryo (sonuçlar görülmeden sabitlenmiştir)
 
-- Süre 4500 s. Arka plan trafiği ADR-0008 `arterial`, `morning` (2 s'de bir).
+- Süre 6300 s. Arka plan trafiği ADR-0008 `arterial`, `morning` (2 s'de bir).
 - Otobüs 0. saniyeden itibaren 5, 10 veya 15 dakikada bir kalkar; durakta 20 s
   durur, 80 yolcu alır.
-- 900-2700. saniyeler arasında 10 saniyede bir yolcu gelir. Biniş ve iniş
+- 1800-3600. saniyeler arasında (ilk otobüsler hattı dolaşmış olsun diye) 10 saniyede bir yolcu gelir. Biniş ve iniş
   durağı tohuma göre seçilir; iniş her zaman hattın ilerisindedir.
 - Işık yöntemi sabit süreli ve kuyruğa göre (ADR-0008). Tohumlar 1-10.
 - Ölçütler: durakta ortalama bekleme, araçta ortalama süre, yolculuğu
   tamamlayan yolcu, otobüs tur süresi ve sıklığı sağlamak için gereken araç
   sayısı (`tur süresi / sıklık`, yukarı yuvarlanır).
+
+## Modelleme kararı
+
+Ağ dönüşümü kampüsün `highway.service` yollarını SUMO'nun `bus` sınıfına
+kapatır. Ağ değiştirilmez; ring aracı binek aracın erişim kurallarıyla sürülür,
+boyu 12 m ve kapasitesi 80 yolcudur.
