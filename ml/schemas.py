@@ -44,6 +44,11 @@ class DetectorConfig(BaseModel):
         ge=2,
         description="Anomali alarmı üretmeye başlamadan önce gereken minimum örnek sayısı (soğuk başlangıç eşiği).",
     )
+    max_series: int = Field(
+        default=10_000,
+        ge=1,
+        description="Bellekte tutulan en fazla (sensor_id, metric_name) serisi. Aşılınca en eski güncellenen silinir.",
+    )
     z_threshold: float = Field(
         default=3.0,
         gt=0.0,

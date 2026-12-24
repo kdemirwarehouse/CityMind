@@ -43,6 +43,7 @@ Yeterli örnek toplandığında (`len(window) >= min_samples`) hem parametrik he
 | :--- | :--- | :--- | :--- | :--- |
 | `window_size` | `int` | `30` | `2 .. 100000` | Her `(sensor_id, metric_name)` için kayan pencere kapasitesi |
 | `min_samples` | `int` | `10` | `2 <= min_samples <= window_size` | Soğuk başlangıçtan çıkmak için gereken minimum gözlem sayısı |
+| `max_series` | `int` | `10000` | `>= 1` | Tutulan en fazla seri sayısı; aşılınca en uzun süredir güncellenmeyen silinir |
 | `z_threshold` | `float` | `3.0` | `> 0.0` | Standart kayan Z-skoru anomali eşiği |
 | `mad_threshold` | `float` | `3.5` | `> 0.0` | Düzeltilmiş MAD skoru anomali eşiği |
 | `severity_thresholds` | `dict[str, float]` | `{"low": 3.0, "medium": 4.0, "high": 5.5, "critical": 7.5}` | `0 < low <= medium <= high <= critical` | Anomali skorunu önem seviyesine eşleyen alt sınırlar |
