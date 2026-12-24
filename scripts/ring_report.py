@@ -5,6 +5,7 @@ Depo kökünden: python -m simulator.sumo.ring && python -m scripts.ring_report
 
 import argparse
 import json
+from math import dist
 from pathlib import Path
 from statistics import mean
 
@@ -58,6 +59,19 @@ def table(summary: dict) -> str:
     return "\n".join(lines)
 
 
+def merge_labels(points: list, near_m: float = 60) -> list:
+    """Üst üste binecek durak numaralarını tek etikette birleştirir."""
+    groups = []
+    for number, point in enumerate(points, start=1):
+        for group in groups:
+            if dist(group[0], point) < near_m:
+                group[1].append(str(number))
+                break
+        else:
+            groups.append((point, [str(number)]))
+    return [(point, "·".join(labels)) for point, labels in groups]
+
+
 def plot_route(network: Path, plan: dict, target: Path) -> None:
     _, sumolib, _ = load_sumo()
     net = sumolib.net.readNet(str(network), withInternal=False)
@@ -74,11 +88,10 @@ def plot_route(network: Path, plan: dict, target: Path) -> None:
     roads = [e.getShape() for e in net.getEdges(withInternal=False) if e.allows("passenger")]
     ax.add_collection(LineCollection(roads, colors=ROAD, linewidths=0.7))
     ax.add_collection(LineCollection(route, colors=BLUE, linewidths=2.6))
-    numbers = {}
-    for index, (stop, (x, y)) in enumerate(zip(plan["stops"][:-1], points)):
-        numbers[index + 1] = stop["name"]
-        ax.plot(x, y, "o", color=SURFACE, markeredgecolor=TEXT, markersize=13)
-        ax.text(x, y, str(index + 1), ha="center", va="center", fontsize=7, color=TEXT)
+    numbers = {index + 1: stop["name"] for index, stop in enumerate(plan["stops"][:-1])}
+    for (x, y), label in merge_labels(points[:-1]):
+        ax.text(x, y, label, ha="center", va="center", fontsize=7, color=TEXT,
+                bbox={"boxstyle": "round,pad=0.35", "facecolor": SURFACE, "edgecolor": TEXT})
     ax.set_xlim(min(xs) - pad, max(xs) + pad)
     ax.set_ylim(min(ys) - pad, max(ys) + pad)
     ax.set_aspect("equal")
