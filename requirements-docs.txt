@@ -1,0 +1,3 @@
+-r requirements-sumo.txt
+# Yalnızca README görsellerini üretmek için (python -m scripts.readme_images).
+matplotlib==3.11.2

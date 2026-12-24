@@ -1,78 +1,75 @@
-# Fırat Üniversitesi pilot yol ağı
+# Fırat Üniversitesi pilot yol ağı (v2)
 
-20 Aralık 2026 tarihli [OpenStreetMap kesitinden](https://www.openstreetmap.org/#map=14/38.681/39.1835)
-üretilen otomobil ağında **1.700 kavşak adayı** var. Bunların 1.699'u pilot
-dikdörtgeninin içinde. SUMO'nun oluşturduğu 14 sinyalli düğümün tümü iki
-komşulu. Bu veriden kaç fiziksel kavşağın ışıkla yönetildiği çıkarılamıyor.
+Bu rapor güncel **v2** ağını (`build/firat-v2/`) anlatır. Ağ, 20 Aralık 2026
+tarihli [OpenStreetMap kesitinden](https://www.openstreetmap.org/#map=14/38.681/39.1835)
+üretildi. Sayılar 24 Aralık 2026'da [analiz komutuyla](../simulator/README.md)
+yeniden alındı.
+
+İlk (v1) ağda servis yolları yoktu ve sinyaller yalnızca iki komşulu
+düğümlerdeydi. v2, [ADR-0003](../contracts/adr/0003-signal-topology.md) uyarınca
+servis yollarını ve yaklaşım sinyali eşlemelerini ekler. v1 sayıları artık
+geçerli değildir. Eski rapor Git geçmişinde durur.
+
+![Pilot yol ağı ve trafik ışıkları](images/harita.png)
+
+© OpenStreetMap contributors. Harita [görsel betiğiyle](../scripts/readme_images.py) üretilir.
 
 ## Yollar ve bağlantılar
 
 | Ölçüm | Sonuç |
 | --- | ---: |
 | OSM'de `highway` etiketli yol nesnesi | 1.514 |
-| SUMO'da yönlü yol parçası | 5.441 |
-| Yönlü uzunluk | 425,879 km |
-| Yol uçlarındaki farklı düğümler | 2.325 |
-| Üç / dört / beş farklı komşusu olan düğümler | 1.419 / 274 / 7 |
-| Yönler göz ardı edildiğinde bağlı bileşen sayısı | 8 |
-| En büyük bileşendeki düğümler | 2.282 |
+| SUMO'da yönlü yol parçası | 6.331 |
+| Yönlü uzunluk | 489,154 km |
+| Yol uçlarındaki farklı düğümler | 2.619 |
+| Kavşak adayı (en az üç farklı komşu) | 2.096 |
+| Üç / dört / beş farklı komşusu olan düğümler | 1.787 / 302 / 7 |
+| Yönler göz ardı edildiğinde bağlı bileşen sayısı | 10 |
+| En büyük bileşendeki düğümler | 2.577 |
 
 OSM'de en yaygın üç sınıf `residential` (832), `service` (341) ve `tertiary`
-(100). SUMO'da 4.023 parça `residential`, 618 parça `tertiary`, 433 parça
-`secondary` sınıfında. SUMO 1.29.0 varsayılan tip eşlemesi ve `passenger`
-filtresiyle hiçbir `service` parçası kalmadı. Kampüs içi erişimi ve ring
-güzergâhını değerlendirmeden önce servis yollarının erişim etiketleri incelenmeli.
+(100). SUMO'da 3.990 parça `residential`, 982 parça `service`, 588 parça
+`tertiary` sınıfındadır.
 
-[Analiz komutu](../simulator/README.md) kavşak içi bağlantıları dışarıda bırakır.
-Her parçada ilk şeridin uzunluğunu bir kez toplar ve karşı yönü ayrı sayar.
-Bu yüzden uzunluk, fiziksel yol merkez çizgilerinin toplamından farklıdır.
-Sınır filtresi kesişen yolları tam olarak kırpmaz. Ek konum kontrolünde
-2.325 yol ucu kimliğini OSM düğümleriyle eşleştirip koordinatları
-[pilot sınırı](../simulator/sumo/pilot.json) ile karşılaştırdık. 2.216 düğüm
-içeride kaldı. Kavşak derecesini hesaplarken sınır ötesi komşuları koruduk.
+Uzunluk, her parçada ilk otomobil şeridinin bir kez toplanmasıyla bulunur.
+Karşı yön ayrı sayılır. Bu yüzden fiziksel yol uzunluğundan farklıdır. Sınır
+filtresi kesişen yolları tam olarak kırpmaz.
 
 ## Sinyaller
 
-OSM yanıtındaki 13 `highway=traffic_signals` düğümünden 10'u sınır içinde.
-Bu 10 kimliğe Elazığ–Keban yolu üzerindeki iki yaya geçidinin
-(`1396845129`, `1396845130`) dört `crossing=traffic_signals` düğümü
-eklendiğinde SUMO'daki 14 denetleyici kimliği birebir elde ediliyor.
-Hepsinin denetlediği en az bir bağlantı var.
+OSM yanıtındaki 13 `highway=traffic_signals` düğümünden 10'u pilot sınırının
+içindedir. SUMO ağında 14 sinyal denetleyicisi vardır:
 
-| İncelenecek çevre | OSM trafik sinyali düğümleri |
-| --- | --- |
-| Yunus Emre Bulvarı, Yahya Kemal Caddesi ve Prof. Dr. Necmettin Erbakan Bulvarı | `1131168473`, `3807169315`, `3807169316` |
-| Atatürk Bulvarı ve Malatya Caddesi bağlantıları | `4360031770`, `4364549740`, `6581323106`, `6583702190` |
-| İmam Efendi Bulvarı, Beyzade Efendi Bulvarı ve Malatya Caddesi | `4364549705`, `4364549706`, `4364549707` |
+- **10 ışıklı araç kavşağı** (haritada K1–K10). Yaklaşım sinyalleri, bağlı
+  oldukları kavşakla birleştirilmiştir.
+- **4 ışıklı yaya geçidi düğümü** (Y1–Y4), Elazığ–Keban yolu üzerinde.
 
-Bu gruplar saha kontrolü için yakınlıklarına göre ayrıldı. Ortak bir
-denetleyici veya gerçek faz planı varsayılmadı. [ADR-0002](../contracts/adr/0002-geospatial-foundation.md)
-uyarınca sinyal tahmini kapalıydı. En az üç komşulu düğümlerle sinyal
-düğümlerinin kesişimi boş. Yaklaşım kollarındaki ışıklar, bağlı oldukları
-kavşak merkezinden ayrı birer OSM düğümü olarak işlenmiş olabilir.
+Kimlikler ve konumlar [sinyaller.json](images/sinyaller.json) dosyasındadır.
+Bu eşleme sahada doğrulanmadı. Gerçek faz süreleri elimizde yoktur. SUMO'daki
+süreler `netconvert` tarafından üretilmiştir.
 
 ## Dönüşüm uyarıları ve tekrar kontrolü
 
-- `netconvert`, `2203356515` ve `8220765168` düğümlerinde U dönüşü belirsizliği
-  bildirdi. Yedi keskin dönüş işaretledi ve 72 bağlantının hızını dönüş
-  yarıçapına göre düşürdü.
-- Sınır dışındaki `6586033393` için kontrol edilecek bağlantı bulunamadığından
-  sinyal programı kurulmadı. Ağa bağlanamayan bir toplu taşıma durağı elendi.
-- Windows ve Python 3.12.10 üzerinde SUMO 1.29.0, tohum 42 ve 1 saniyelik
-  adımlarla 3.600 saniyeye ulaştı. Araç sayısı sıfırdı. Ağ yükleme ve zaman
-  ilerlemesi doğrulandı. Rota erişilebilirliği ve trafik akışı ölçülmedi.
+- `netconvert` 73 bağlantının hızını dönüş yarıçapı nedeniyle düşürdü.
+- `sumo -c build/firat-v2/run.sumocfg` sıfır araçla hatasız tamamlandı. Bu
+  yalnızca ağın yüklendiğini gösterir.
+- [Kavşak geçiş testi](../tests/verify_sumo_pilot.py) her ışıklı kavşaktan bir
+  test aracı geçirir ve 24 Aralık 2026'da geçti.
+
+**Sentetik talep sınırlaması:** Varsayılan senaryonun dört profilinde hiçbir
+araç rotası ışıklı bir noktadan geçmiyor
+([ölçüm özeti](images/profil-ozeti.json)). Bu talep modeli ışık yönetimini
+karşılaştırmaya elverişli değildir.
 
 Kaynak [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright).
 İstek `https://api.openstreetmap.org/api/0.6/map?bbox=39.155,38.663,39.212,38.699`
-adresine yapıldı. Ham XML ve üretilen ağ yerelde `build/firat/` altındadır.
-Bu çalışmadaki dosyaların SHA-256 özetleri aşağıdadır.
+adresine yapıldı. Ham XML ve üretilen ağ Git dışındadır.
 
-| Dosya | SHA-256 |
+| Dosya (`build/firat-v2/`) | SHA-256 |
 | --- | --- |
 | `map.osm` | `9e25ce32c89ec68105fe31d7b8c25a7c89c332d95db5a94e71e6f8326c4ffa6e` |
-| `map.net.xml` | `2f1adb3388328f1925ea2dba8babdb1ceba83b86ff3a9c766d6ad49aa5b6b5cf` |
+| `map.net.xml` | `827c719e238165dea2412611c4bdd5445513615893929aa1761be1dca9c7c0fd` |
 | `run.sumocfg` | `580c04428efa01a295c4409f4a275dedb29985a6d08b69f04c12edde05ee3d84` |
 
-Aynı XML ile çevrimdışı dönüşümde üç özet de eşleşti. Canlı sorgu
-tekrarlandığında sunucu üstbilgisi veya harita içeriği değişebilir.
+Canlı sorgu tekrarlandığında sunucu üstbilgisi veya harita içeriği değişebilir.
 Bu deneyi tekrarlamak için kaynak XML'i ve `manifest.json` dosyasını saklayın.

@@ -1,0 +1,100 @@
+[
+  {
+    "etiket": "K1",
+    "tur": "kavsak",
+    "junction_id": "signal_3807169316",
+    "lat": 38.679885,
+    "lon": 39.206936
+  },
+  {
+    "etiket": "K2",
+    "tur": "kavsak",
+    "junction_id": "signal_1131168473",
+    "lat": 38.679813,
+    "lon": 39.207244
+  },
+  {
+    "etiket": "K3",
+    "tur": "kavsak",
+    "junction_id": "signal_3807169315",
+    "lat": 38.679593,
+    "lon": 39.207199
+  },
+  {
+    "etiket": "K4",
+    "tur": "kavsak",
+    "junction_id": "signal_4360031770",
+    "lat": 38.671834,
+    "lon": 39.189956
+  },
+  {
+    "etiket": "K5",
+    "tur": "kavsak",
+    "junction_id": "signal_6583702190",
+    "lat": 38.671791,
+    "lon": 39.190389
+  },
+  {
+    "etiket": "K6",
+    "tur": "kavsak",
+    "junction_id": "signal_6581323106",
+    "lat": 38.671508,
+    "lon": 39.190574
+  },
+  {
+    "etiket": "K7",
+    "tur": "kavsak",
+    "junction_id": "signal_4364549740",
+    "lat": 38.671273,
+    "lon": 39.189789
+  },
+  {
+    "etiket": "K8",
+    "tur": "kavsak",
+    "junction_id": "signal_4364549705",
+    "lat": 38.666427,
+    "lon": 39.177324
+  },
+  {
+    "etiket": "K9",
+    "tur": "kavsak",
+    "junction_id": "signal_4364549706",
+    "lat": 38.666099,
+    "lon": 39.177936
+  },
+  {
+    "etiket": "K10",
+    "tur": "kavsak",
+    "junction_id": "signal_4364549707",
+    "lat": 38.665957,
+    "lon": 39.177476
+  },
+  {
+    "etiket": "Y1",
+    "tur": "yaya",
+    "junction_id": "12928069146",
+    "lat": 38.672744,
+    "lon": 39.181398
+  },
+  {
+    "etiket": "Y2",
+    "tur": "yaya",
+    "junction_id": "12928069144",
+    "lat": 38.6727,
+    "lon": 39.18175
+  },
+  {
+    "etiket": "Y3",
+    "tur": "yaya",
+    "junction_id": "12928069147",
+    "lat": 38.672614,
+    "lon": 39.181374
+  },
+  {
+    "etiket": "Y4",
+    "tur": "yaya",
+    "junction_id": "12928069145",
+    "lat": 38.67257,
+    "lon": 39.18173
+  }
+]
