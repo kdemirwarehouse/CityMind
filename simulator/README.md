@@ -11,7 +11,7 @@
   - `traffic`: `congestion_index` (`0..100`), `avg_speed_kmh` (`>= 0`), `vehicle_count` (`int >= 0`)
   - `air_quality`: `pm25_ug_m3` (`>= 0`), `co2_ppm` (`>= 0`), `aqi` (`int 0..500`)
   - `energy`: `load_kw` (`>= 0`), `voltage_v` (`> 0`), `renewable_ratio` (`0.0..1.0`)
-  - Varsayılan bölgeler: `zone-kadikoy`, `zone-besiktas`, `zone-sisli`, `zone-uskudar` (her adımda 4 bölge × 3 sensör = 12 olay).
+  - Varsayılan bölgeler: `zone-rektorluk`, `zone-muhendislik`, `zone-hastane`, `zone-teknoloji` (her adımda 4 bölge × 3 sensör = 12 olay).
 - **Deterministik PRNG (`seed`):** Aynı `--seed` değeriyle çalıştırıldığında süreçler arası (`PYTHONHASHSEED`'den bağımsız) birebir aynı `event_id`, `metrics` ve `is_injected_anomaly` dizisini üretir.
 - **Kontrollü Anomali Enjeksiyonu:** Ani sıçrama (`spike`) ve ani düşüş (`drop`) anomalilerini `--anomaly-rate` ve `--anomaly-multiplier` ile enjekte eder veya `--no-anomalies` / `--anomaly-rate 0` ile tamamen kapatır.
 - **HTTP Alım ve Geri Basınç Desteği:** `--endpoint` verildiğinde `httpx` ile hem tekil (`/api/v1/telemetry`) hem de yığın (`/api/v1/telemetry/batch`, maksimum 500 olay) uçlarına üstel geri çekilme (exponential backoff + `Retry-After`) desteğiyle gönderim yapar.

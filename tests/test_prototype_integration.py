@@ -196,13 +196,13 @@ def test_simulator_to_backend_single_and_batch_ingest_and_visibility(
 
     filtered_resp = api_client.get(
         "/api/v1/telemetry/latest",
-        params={"zone_id": "zone-kadikoy", "sensor_type": "traffic"},
+        params={"zone_id": "zone-rektorluk", "sensor_type": "traffic"},
     )
     assert filtered_resp.status_code == 200
     filtered_body = filtered_resp.json()
     assert filtered_body["count"] == 2
     assert all(
-        item["zone_id"] == "zone-kadikoy" and item["sensor_type"] == "traffic"
+        item["zone_id"] == "zone-rektorluk" and item["sensor_type"] == "traffic"
         for item in filtered_body["items"]
     )
 
@@ -220,10 +220,10 @@ def test_simulator_to_backend_single_and_batch_ingest_and_visibility(
     assert summary["sensor_type_stats"]["air_quality"]["avg_pm25_ug_m3"] is not None
     assert summary["sensor_type_stats"]["energy"]["avg_load_kw"] is not None
     assert {z["zone_id"] for z in summary["zones"]} == {
-        "zone-kadikoy",
-        "zone-besiktas",
-        "zone-sisli",
-        "zone-uskudar",
+        "zone-rektorluk",
+        "zone-muhendislik",
+        "zone-hastane",
+        "zone-teknoloji",
     }
 
 
