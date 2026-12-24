@@ -21,7 +21,9 @@ okunabilir JSON olarak durur. Bütün ışıklar tek tabloyu paylaşır.
 Değerler eğitimden önce sabitlenmiştir: öğrenme oranı 0,1; iskonto 0,95
 (5 saniyede bir); keşif oranı 0,3'ten 0,02'ye doğrusal iner.
 
-- Eğitim tohumları 101 ve sonrasıdır. Dört profil sırayla kullanılır.
+- Eğitim 30 tur sürer. Her turda dört profilin birer 900 saniyelik koşusu aynı
+  tabloyla yapılır, geçişler tur sonunda tabloya işlenir (toplam 120 koşu).
+  Tohumlar 101-220'dir.
 - Değerlendirme ADR-0008 ile aynı tohumlarda (1-10), keşif ve öğrenme kapalı
   yapılır.
 - Sonuç görüldükten sonra ayar değiştirilip yeniden eğitilmez.
