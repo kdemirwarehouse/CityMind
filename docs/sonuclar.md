@@ -85,6 +85,68 @@ Yeniden üretmek için:
 python -m scripts.anomaly_report
 ```
 
+### Ambulansa yeşil öncelik
+
+![Ambulansın varış süresi ve diğer araçların beklemesi, akıllı ışık kapalı ve açık](images/ambulans.png)
+
+Kurgusal bir hasta nakli (Anadolu Hastanesi çevresi → Fırat Üniversitesi
+Hastanesi, 3,4 km, 5 ışık). "Açık" durumda sabit program aynen çalışır,
+yalnızca yaklaşan ambulansa yeşil verilir. **Trafik talebi sentetiktir**, faz
+süreleri gerçek değildir, ışıklar sahada doğrulanmadı. © OpenStreetMap
+contributors.
+
+<!-- ambulans-tablosu:basla -->
+| Profil | Akıllı ışık | Ambulans varışı (s) | Ambulans beklemesi (s) | Diğer araçların beklemesi (s) | Duran araç | Varan diğer araç |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `low` | Kapalı | 361.6 | 111.5 | 13.2 | 1.2 | 50.8 |
+| `low` | Açık | 242.0 (-33%) | 6.0 (-95%) | 12.8 (-3%) | 1.1 (-12%) | 50.9 (+0%) |
+| `normal` | Kapalı | 360.8 | 110.6 | 13.8 | 2.4 | 102.7 |
+| `normal` | Açık | 245.4 (-32%) | 7.9 (-93%) | 13.2 (-4%) | 2.2 (-9%) | 103.1 (+0%) |
+| `evening` | Kapalı | 360.9 | 106.7 | 14.8 | 5.1 | 202.6 |
+| `evening` | Açık | 245.4 (-32%) | 5.4 (-95%) | 14.3 (-4%) | 4.8 (-6%) | 202.9 (+0%) |
+| `morning` | Kapalı | 362.1 | 110.1 | 17.2 | 8.8 | 296.5 |
+| `morning` | Açık | 247.2 (-32%) | 6.8 (-94%) | 16.5 (-4%) | 8.3 (-6%) | 298.1 (+1%) |
+
+Tohum tohum (10 tohum), ışık açıkken kapalıya göre:
+
+| Profil | Ambulans hızlandı / aynı / yavaşladı | Diğerleri az / aynı / çok bekledi | Diğerlerinde en kötü tohum (s) |
+| --- | ---: | ---: | ---: |
+| `low` | 10 / 0 / 0 | 6 / 0 / 4 | +1.4 |
+| `normal` | 10 / 0 / 0 | 9 / 0 / 1 | +0.1 |
+| `evening` | 10 / 0 / 0 | 7 / 0 / 3 | +0.9 |
+| `morning` | 10 / 0 / 0 | 9 / 0 / 1 | +0.7 |
+
+Kalkış anı taraması (sonradan eklendi): ambulans her tohumda 9 s daha geç çıkar.
+
+| Profil | Varış, kapalı (s) | Varış, açık (s) | Ambulans hızlandı / aynı / yavaşladı | Diğer araç beklemesi, kapalı → açık (s) |
+| --- | ---: | ---: | ---: | ---: |
+| `low` | 356.8 | 237.4 (-33%) | 10 / 0 / 0 | 13.1 → 12.2 |
+| `normal` | 356.8 | 238.7 (-33%) | 10 / 0 / 0 | 13.8 → 12.9 |
+| `evening` | 354.3 | 237.2 (-33%) | 9 / 0 / 0 | 15.4 → 14.6 |
+| `morning` | 357.0 | 240.3 (-33%) | 10 / 0 / 0 | 17.8 → 16.5 |
+
+`evening`, ışık kapalı: tohum 9 ambulans 900 s içinde varamadı; ambulans ortalamalarına girmedi.
+
+`evening`, ışık açık: tohum 9 ambulans 900 s içinde varamadı; ambulans ortalamalarına girmedi.
+<!-- ambulans-tablosu:bitir -->
+
+Nasıl okunmalı:
+
+- Ana ölçümde ambulans hep 300. saniyede çıkar; kapalıyken süresi tohumdan
+  tohuma neredeyse değişmez. **Kazancın büyüklüğünü kalkış taramasıyla birlikte
+  okuyun.**
+- Tek rota ölçüldü. Ambulans kırmızıda geçmez, diğer araçlar yol açmaz.
+- Diğer araçların ortalaması belirgin değişmedi; bazı tohumlarda biraz arttı.
+- Kayıtlı koşu harita ekranında `ambulance.html` sayfasından oynatılır.
+
+Yöntem [ADR-0012](../contracts/adr/0012-ambulance-priority.md) içindedir.
+Yeniden üretmek için:
+
+```sh
+python -m simulator.sumo.ambulance
+python -m scripts.ambulance_report
+```
+
 ### Kampüs ring hattı
 
 **Ring ne sıklıkla kalkarsa yolcu ne kadar bekler?** Modellenen turda bekleme,
