@@ -53,7 +53,19 @@ Sonuçlar görülmeden sabitlenmiştir:
 - 200 m ve 10 s ayarlanmadan kullanılır. Sonuç kötüyse olduğu gibi yazılır.
 - Ekranda oynatılan kayıt `morning` profili, tohum 1'dir.
 
+## Ek: kalkış anı taraması (ilk sonuçtan sonra eklendi)
+
+Sabit süreli programda ambulans her tohumda aynı anda çıkınca ışıklara hep
+benzer fazda varır; tohumlar bunu değiştirmez. Bu yüzden ikinci bir ölçümde
+kalkış `300 + 9 × (tohum − 1)` saniyedir; 10 tohum 90 saniyelik döngüyü
+örnekler. Ana ölçüm ve kural değişmedi; iki sonuç birlikte yazılır.
+
+Taramada `evening`, tohum 9'da ambulans iki durumda da bir kavşağın içinde
+kilitlendi (SUMO kavşak modeli, bkz. [ADR-0010](0010-campus-ring-line.md)).
+Motor ayarı sonuç görüldükten sonra değiştirilmedi; o tohum ambulans
+ortalamalarına iki durumda da girmez ve tabloda belirtilir.
+
 ## Sınırlar
 
 Talep sentetiktir, faz süreleri gerçek değildir, ışıklar sahada
-doğrulanmamıştır. Tek rota ve tek kalkış anı ölçülür.
+doğrulanmamıştır. Tek rota ölçülür.
