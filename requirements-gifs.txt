@@ -1,0 +1,6 @@
+# Yalnızca README GIF'lerini üretmek için (python -m scripts.readme_gifs).
+# Kurulumdan sonra bir kez: python -m playwright install chromium
+-r requirements-sumo.txt
+-r requirements-docs.txt
+pillow==13.0.0
+playwright==1.66.1
