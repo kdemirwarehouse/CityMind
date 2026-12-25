@@ -1,21 +1,30 @@
 # CityMind
 
-Elazığ’daki Fırat Üniversitesi çevresi için bir trafik simülasyonu prototipi:
-SUMO koşusu, anomali tespiti, REST API ve harita ekranı. **Yol coğrafyası
-OpenStreetMap’ten gelir, araç talebi sentetiktir**; sonuçlar gerçek kampüs
-trafiğini göstermez. Trafik ışıklarının varlığı OSM kaydına dayanır,
-[sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
+CityMind, Elazığ’daki Fırat Üniversitesi çevresinde trafiği bilgisayarda
+canlandıran bir deneme projesidir (prototip). Araçları
+[SUMO](https://eclipse.dev/sumo/) adlı açık kaynak trafik simülatörü hareket
+ettirir; sonuçları bir harita ekranında izlersiniz. Projede ayrıca olağan dışı
+ölçümleri yakalayan bir bölüm (anomali tespiti) ve verileri başka programlara
+açan bir arayüz (REST API) vardır.
+
+**Yollar gerçek, araçlar uydurmadır:** yol haritası OpenStreetMap’ten (herkesin
+katkı verdiği açık harita) gelir; kaç aracın ne zaman nereye gideceği ise
+bilgisayarda üretilir (**araç talebi sentetiktir**). Bu yüzden sonuçlar gerçek
+kampüs trafiğini göstermez. Trafik ışıklarının yeri de OpenStreetMap (OSM)
+kaydından alındı, [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
 
 ## 3 adımda çalıştırma
 
-Docker ve internet bağlantısı gerekir.
+Bilgisayarınızda Docker (programı tüm gereksinimleriyle tek pakette çalıştıran
+araç) ve internet bağlantısı gerekir.
 
 1. `git clone https://github.com/kdemirwarehouse/CityMind.git; cd CityMind`
 2. `docker compose up --build`
 3. <http://localhost:8000/dashboard/> adresini açın.
 
-İlk açılışta harita boştur; canlı veri göndermek veya bitmiş bir koşuyu açmak
-için [ekran belgesine](dashboard/README.md) bakın. Ayrıntılar:
+İlk açılışta harita boştur, bu normaldir: ekrana araç verisi göndermeniz veya
+daha önce tamamlanmış bir simülasyonu (“bitmiş koşu”) açmanız gerekir. Nasıl
+yapılacağı [ekran belgesinde](dashboard/README.md) anlatılır. Ayrıntılar:
 [Docker](docs/docker.md), Docker'sız kurulum [aşağıdaki belgede](docs/kullanim.md).
 
 ### Windows: tek komutla demo
@@ -26,37 +35,46 @@ Docker Desktop açıkken, depo klasöründe (PowerShell):
 .\scripts\demo.ps1
 ```
 
-Betik servisleri başlatır (port doluysa boş port seçer), bitmiş bir demo koşusu
-hazırlar ve ekranı açar. Koşu dosyasının tam yolu panoya kopyalanır: ekranda
+Bu komut dosyası (betik) gereken programları başlatır (kullanacağı bağlantı
+kapısı, yani port doluysa boş olanı seçer), örnek bir simülasyon hazırlar ve
+ekranı açar. Hazırlanan sonuç dosyasının tam adresi panoya kopyalanır: ekranda
 **Bitmiş koşuyu aç** düğmesine basın, dosya adı kutusuna `Ctrl+V` yapıştırıp
-**Oynat** deyin. Hazır koşu tekrar kullanılır; yenisi için `-Yeni` ekleyin.
+**Oynat** deyin. Örnek simülasyon sonraki açılışlarda tekrar kullanılır;
+yenisini üretmek için komuta `-Yeni` ekleyin.
 
 ## Kısa sonuç
 
-Simülasyonda kuyruğa göre değişen ışık, sabit süreliye kıyasla dört talep
-profilinde de ortalama beklemeyi azalttı. Pekiştirmeli öğrenme bu basit
-kuraldan iyi olmadı. **Trafik talebi sentetiktir** ve **ışıklar sahada
+İki tür trafik ışığı karşılaştırıldı: her zaman aynı sürelerle yanan **sabit**
+ışık ve bekleyen araç sırasına (kuyruğa) göre süresini değiştiren **akıllı**
+ışık. Az yoğundan çok yoğuna dört trafik düzeyinin (talep profili) hepsinde
+akıllı ışık, araçların ortalama beklemesini azalttı. Deneme yanılmayla kendi
+kendine öğrenen bir yöntem de (pekiştirmeli öğrenme) denendi; bu basit kuyruk
+kuralından daha iyi olmadı. **Trafik talebi sentetiktir** ve **ışıklar sahada
 doğrulanmadı**. Sayılar ve sınırları [sonuç belgesindedir](docs/sonuclar.md).
 
 ## Harita ekranı
 
 ![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](docs/images/dashboard.png)
 
-Yollar araç yoğunluğuna göre renklenir; üstte göstergeler, sağda anomali listesi
+Haritadaki yollar üzerlerindeki araç sayısına göre renklenir; renk koyulaştıkça
+yol kalabalıktır. Üstte özet sayılar, sağda olağan dışı durum (anomali) listesi
 vardır. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ![Harita ekranında biten bir koşunun tekrar oynatılması](docs/images/gif-tekrar-oynatma.gif)
 
-Biten bir koşu harita ekranında baştan sona oynatılır. Hız: **100x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Tamamlanmış bir simülasyon, video izler gibi baştan sona oynatılıyor. Hız: **100x** (gerçek süreden 100 kat hızlı). **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Anomali tespiti
 
 ![Bir günlük sensör akışında yakalanan ve kaçan anomaliler ile yanlış alarmlar](docs/images/anomali.png)
 
-Sensör verisine bilerek bozuk değerler eklenir ve dedektörün hangilerini
-yakaladığı sayılır. Bu veri trafik simülasyonundan değil, sentetik sensör
-üretecinden gelir; günün başında dedektör henüz yeterli geçmiş toplamadığı için
-alarm vermez.
+Şehirdeki sensörlerden bazen bozuk veya tuhaf değerler gelebilir. Bunları
+yakalayan bölümü (dedektör) sınamak için sensör verisine bilerek bozuk değerler
+eklenir ve kaçının yakalandığı sayılır. Bu veri trafik simülasyonundan değil,
+ayrı bir programın ürettiği yapay sensör verisinden (sentetik sensör üreteci)
+gelir. Dedektör “normalin” ne olduğunu geçmiş verilerden öğrendiği için günün
+başında henüz alarm vermez. Tabloda “yanlış alarm”, sorun yokken verilen
+uyarıdır.
 
 <!-- anomali-tablosu:basla -->
 | Eklenen anomali | Olay | Yakalanan | Yanlış alarm |
@@ -69,9 +87,14 @@ alarm vermez.
 
 ![Sabit süreli, kuyruğa göre ve RL ile ışık kontrolünün karşılaştırması](docs/images/sinyal-karsilastirma.png)
 
-Aynı trafik üç ışık yöntemiyle koşuldu; beklemede ve duran araçta düşük değer
-iyidir. **Trafik talebi sentetiktir**, faz süreleri gerçek değildir ve ışıklar
-sahada doğrulanmadı.
+Aynı trafik üç ışık yöntemiyle ayrı ayrı denendi: sabit süreli, kuyruğa göre ve
+pekiştirmeli öğrenme (grafikte kısaca RL). Bekleme süresi ve duran araç sayısı
+ne kadar düşükse o kadar iyidir. **Trafik talebi sentetiktir**, ışıkların yanma
+süreleri (faz süreleri) gerçek değildir ve ışıklar sahada doğrulanmadı.
+
+Tabloda `low`, `normal`, `evening`, `morning` sırasıyla az, normal, akşam ve
+sabah trafiğini anlatır; sabah en kalabalık olanıdır. “Varan” hedefine ulaşan,
+“yarım kalan” süre bittiğinde hâlâ ulaşamamış araçtır.
 
 <!-- sinyal-tablosu:basla -->
 | Profil | Yöntem | Bekleme (s) | Duran araç | Varan | Yarım kalan |
@@ -90,64 +113,83 @@ sahada doğrulanmadı.
 | `morning` | Pekiştirmeli öğrenme | 9.6 (-47%) | 4.8 (-47%) | 301.1 (+2%) | 148.9 (-3%) |
 <!-- sinyal-tablosu:bitir -->
 
-10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
+Her durum 10 kez, her seferinde farklı bir rastgele trafikle denendi ve
+ortalaması alındı (10 tohumun ortalaması). “Tohum”, rastgele trafiği üreten
+başlangıç sayısıdır: aynı tohum, birebir aynı trafiği verir. Parantez içindeki
+yüzde, sabit süreli ışığa göre farktır.
 
 ![Aynı trafikte sabit ışık ve akıllı ışık yan yana, altında anlık bekleme](docs/images/gif-isik.gif)
 
-Aynı talep ve tohumla sabit ışık ve kuyruğa göre değişen (akıllı) ışık; bu tek bir koşudur, ortalamalar yukarıdaki tablodadır. Hız: **20x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Solda ve sağda aynı araçlar, aynı anda, aynı yoldan yola çıkar (aynı talep ve
+tohum); tek fark ışıkların yönetimidir. Solda sabit ışık, sağda kuyruğa göre
+değişen (akıllı) ışık vardır. Alttaki sayı, o anda araçların ortalama kaç
+saniyedir beklediğidir. Bu tek bir denemedir (koşu); 10 denemenin ortalamaları
+yukarıdaki tablodadır. Hız: **20x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Tekrar oynatma
 
 ![Zaman çubuğuyla tekrar oynatılan bir koşunun harita ekranı](docs/images/tekrar-oynatma.png)
 
-Bitmiş bir koşu ekrandan açılıp zaman çubuğuyla ileri geri izlenebilir.
+Tamamlanmış bir simülasyon (bitmiş koşu) ekrandan açılıp alttaki zaman
+çubuğuyla ileri geri izlenebilir.
 **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Ambulans senaryosu
 
 ![Ambulans, yeşil öncelik kapalı ve açıkken](docs/images/gif-ambulans.gif)
 
-Aynı trafikte ambulans öncelik açıkken daha erken varır (tek koşu; [10 tohumluk sonuçlarda](docs/sonuclar.md) fark koşuya göre değişir). Hız: **40x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Ambulans yaklaşırken ışığın ona yeşil yanması (yeşil öncelik) denendi. Üstte
+öncelik kapalı, altta açık; ikisinde de trafik aynıdır. Bu örnekte ambulans
+öncelik açıkken daha erken varır. Bu tek bir denemedir (koşu);
+[10 denemelik (tohumluk) sonuçlarda](docs/sonuclar.md) fark denemeden denemeye
+değişir. Hız: **40x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Yol ağı ve ışıklar
 
 ![Fırat Üniversitesi çevresindeki yol ağı ve trafik ışıkları](docs/images/harita.png)
 
-Simülasyonun kullandığı yollar ve ışıklı noktalar. Işık kayıtları
+Simülasyonun kullandığı yollar ve trafik ışığı olan noktalar. Işık kayıtları
 OpenStreetMap'ten gelir ve [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
 © OpenStreetMap contributors.
 
 ![sumo-gui: kuyruk kuralıyla yönetilen kavşak grubu](docs/images/sumo-gui.png)
 
-Simülatörün kendi penceresinden bir kavşak grubu: kırmızı ve yeşil çizgiler
-ışığın o anki durumudur, araçlar 3 kat büyük çizilmiştir. **Trafik talebi
-sentetiktir.** © OpenStreetMap contributors.
+Simülatör SUMO’nun kendi penceresinden (sumo-gui) bir grup kavşak: kırmızı ve
+yeşil çizgiler ışığın o anki durumudur, araçlar görünsün diye 3 kat büyük
+çizilmiştir. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Talep profilleri
 
 ![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](docs/images/profiller.png)
 
-Araç sayısı profille artıyor ama kuyruk ve bekleme hep sıfır: bu eski kısa
-yolculuk modelinde hiçbir rota ışıktan geçmiyor, kampüste bekleme olmadığı
-anlamına gelmez. **Trafik talebi sentetiktir.**
+Bu grafik dört trafik düzeyini (az, normal, akşam, sabah) karşılaştırır. Trafik
+yoğunlaştıkça araç sayısı artıyor, ama kuyruk ve bekleme hep sıfır görünüyor.
+Bunun nedeni, bu eski denemede yolculukların çok kısa olması ve hiçbir aracın
+yolunun trafik ışığından geçmemesidir; kampüste bekleme olmadığı anlamına
+gelmez. **Trafik talebi sentetiktir.**
 
 ## Ring hattı
 
 ![Modellenen kampüs ring güzergâhı ve durakları](docs/images/ring-hatti.png)
 
-Durak adları ve konumları OpenStreetMap'ten alındı; aradaki yol resmi güzergâh
-değildir. © OpenStreetMap contributors.
+Ring, kampüs içinde durak durak dolaşan servis hattıdır. Durak adları ve
+konumları OpenStreetMap'ten alındı; duraklar arasında çizilen yol resmi
+güzergâh değildir. © OpenStreetMap contributors.
 
 ![Sefer sıklığına göre yolcu beklemesi, tur süresi ve diğer araçların beklemesi](docs/images/ring-sonuclari.png)
 
-Sık sefer yolcunun beklemesini kısaltır ama daha çok araç ister. Sefer sıklığı,
-yolcu sayısı ve **trafik talebi sentetiktir**.
+Seferler sıklaştıkça yolcu durakta daha az bekler, ama daha çok servis aracı
+gerekir. Sefer sıklığı, yolcu sayısı ve **trafik talebi sentetiktir**.
 
 ![Ring araçlarının güzergâhta ilerlemesi ve duraklarda bekleyen yolcular](docs/images/gif-ring.gif)
 
-Modellenen ring hattı 5 dakikada bir seferle çalışır; güzergâh resmi değildir, sefer sıklığı ve yolcu talebi de sentetiktir. Hız: **50x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+Ring araçları (turuncu) güzergâhta dolaşıyor; kırmızı sayılar durakta bekleyen
+yolculardır. Bu örnekte 5 dakikada bir sefer kalkar. Güzergâh resmi değildir;
+sefer sıklığı ve yolcu sayısı da uydurmadır (sentetiktir). Hız: **50x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Belgeler
+
+Daha fazlasını merak edenler için:
 
 - [Sonuçlar ve görseller](docs/sonuclar.md)
 - [Mimari, kurulum, komutlar ve testler](docs/kullanim.md)
@@ -156,9 +198,10 @@ Modellenen ring hattı 5 dakikada bir seferle çalışır; güzergâh resmi değ
 
 ## Yol haritası
 
-Gerçek ring tarifesi ve yolcu sayımı ile 3B görüntüleme henüz yok.
+Henüz yapılmayanlar: ring servisinin gerçek sefer saatleri, gerçek yolcu sayımı
+ve üç boyutlu (3B) görüntüleme.
 
 ## Lisans
 
-Kod [MIT](LICENSE). Harita verisi [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright);
+Kod [MIT](LICENSE) lisansıyla serbestçe kullanılabilir. Harita verisi [© OpenStreetMap contributors, ODbL 1.0](https://www.openstreetmap.org/copyright);
 ayrıntı [NOTICE.md](NOTICE.md).
