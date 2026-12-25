@@ -8,6 +8,7 @@ Gerekenler: requirements-gifs.txt ve hazır build/firat-v2 ağı. Trafik talebi 
 import argparse
 import json
 import subprocess
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,9 +16,17 @@ from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
 from scripts.readme_images import road_segments
+from simulator.sumo.ambulance import (
+    AMBULANCE, CONFIG, RECORD_PROFILE, RECORD_SEED, Priority, route_of, write_ambulance,
+)
 from simulator.sumo.analysis import analyze_net
 from simulator.sumo.compare import DEFAULT_SIGNALS, controlled_lights, with_profile
 from simulator.sumo.demand import generate_routes
+from simulator.sumo.ring import (
+    DURATION_S, IGNORE_BLOCKER_S, LINE, PASSENGER_WINDOW, passengers, write_line, write_stops,
+)
+from simulator.sumo.ring import PROFILE as RING_PROFILE
+from simulator.sumo.ring_route import plan_route
 from simulator.sumo.runtime import load_sumo
 from simulator.sumo.scenario import load_scenario
 from simulator.sumo.signal_control import QueueController
@@ -218,7 +227,160 @@ def _controlled_links(network: Path) -> dict:
         connection.close()
 
 
-GIFS = {"isik": (signals_gif, "gif-isik.gif")}
+# --- Ambulans senaryosu -------------------------------------------------------
+
+AMBULANCE_STEP, AMBULANCE_FRAMES = 4, 100
+
+
+def ambulance_gif(target: Path) -> None:
+    """Kayıtlı ekran koşusuyla aynı profil, tohum ve kalkış anı (ADR-0012)."""
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    depart = config["depart_s"]
+    scenario = with_profile(load_scenario(DEFAULT_SIGNALS), RECORD_PROFILE, RECORD_SEED)
+    net = network_of(scenario)
+    lights = controlled_lights(analyze_net(scenario.network))
+    cars, ambulance = WORK / "ambulans-araclar.rou.xml", WORK / "ambulans.rou.xml"
+    generate_routes(net, scenario, cars)
+    write_ambulance(config, ambulance)
+    route = route_of(scenario, config)
+    seconds = [depart + AMBULANCE_STEP * i for i in range(AMBULANCE_FRAMES)]
+    arrived = {}
+
+    def run_method(method: str) -> list:
+        def controller(connection):
+            priority = Priority(connection, lights) if method == "acik" else None
+
+            class Watch:
+                def step(self, second):
+                    if priority:
+                        priority.step(second)
+                    if AMBULANCE in connection.simulation.getArrivedIDList():
+                        arrived[method] = second - depart - 1  # tripinfo ile aynı sayım
+
+            return Watch()
+
+        def grab(connection, second):
+            api = connection.vehicle
+            at = api.getPosition(AMBULANCE) if AMBULANCE in api.getIDList() else None
+            ahead = {}
+            if at:
+                for light, _, _, state in api.getNextTLS(AMBULANCE):
+                    ahead.setdefault(light, state)
+            return second, vehicle_states(connection, {AMBULANCE}), at, ahead
+
+        return sumo_run(scenario, [cars, ambulance], seconds, grab, controller)
+
+    runs = [run_method(method) for method in ("kapali", "acik")]
+    if set(arrived) != {"kapali", "acik"}:
+        raise ValueError("Ambulans gösterilen sürede varamadı; AMBULANCE_FRAMES artırılmalı.")
+
+    line = [p for edge in route for p in net.getEdge(edge).getShape()]
+    signals = {}
+    for first, second in zip(route, route[1:]):
+        for link in net.getEdge(first).getConnections(net.getEdge(second)):
+            if link.getTLSID() in lights:
+                signals[link.getTLSID()] = net.getEdge(first).getShape()[-1]
+    # Rota yataydır: iki koşu alt alta çizilir.
+    view = View(bounds(line, 90), (WIDTH, 330))
+    base = base_map(view, road_segments(scenario.network))
+    ImageDraw.Draw(base).line([view(*p) for p in line], fill=ROUTE, width=7, joint="curve")
+
+    frames = []
+    for pair in zip(*runs):
+        image, draw = canvas(906, "Ambulans: aynı trafik", AMBULANCE_STEP * FPS)
+        for row, (method, (second, vehicles, at, ahead)) in enumerate(zip(("kapali", "acik"), pair)):
+            panel = base.copy()
+            paint = ImageDraw.Draw(panel)
+            for x, y, stopped, _ in vehicles:
+                dot(paint, view(x, y), 3.5, STOPPED if stopped else MOVING, None)
+            for light, position in signals.items():
+                square(paint, view(*position), 6, LIGHT_COLORS.get(ahead.get(light), "#999999"))
+            done = second - depart >= arrived[method]
+            if at or done:
+                dot(paint, view(*(at or line[-1])), 12, PURPLE)
+            top = 58 + row * 398
+            label = "Öncelik kapalı" if method == "kapali" else "Öncelik açık"
+            state = f"vardı: {arrived[method]} s" if done else f"yolda: {second - depart} s"
+            draw.text((16, top), label, font=font(30, True), fill=TEXT)
+            draw.text((WIDTH - 16, top), state, font=font(34, True),
+                      fill="#1a9850" if done else STOPPED, anchor="ra")
+            image.paste(panel, (0, top + 46))
+        centered(draw, WIDTH / 2, 848, "Mor: ambulans · kare: ambulansın gördüğü ışık", 21, MUTED)
+        frames.append(image)
+    save_gif(frames, target)
+
+
+# --- Kampüs ring hattı --------------------------------------------------------
+
+RING_SEED, RING_HEADWAY_MIN = 1, 5
+RING_START, RING_STEP, RING_FRAMES = PASSENGER_WINDOW[0], 5, 120
+BUS = "#f47230"
+
+
+def ring_gif(target: Path) -> None:
+    """Sonuç tablosundaki senaryo: normal trafik, kuyruğa göre ışık, 5 dakikada bir sefer."""
+    scenario = load_scenario(DEFAULT_SIGNALS)
+    scenario = replace(scenario, run=replace(scenario.run, duration_seconds=DURATION_S))
+    scenario = with_profile(scenario, RING_PROFILE, RING_SEED)
+    net = network_of(scenario)
+    lights = controlled_lights(analyze_net(scenario.network))
+    plan = plan_route(scenario.network)
+    cars, stops, line = (WORK / f"ring-{name}.xml" for name in ("araclar", "duraklar", "hat"))
+    generate_routes(net, scenario, cars)
+    write_stops(plan, stops)
+    write_line(plan, passengers(plan["stops"], RING_SEED), RING_HEADWAY_MIN * 60, DURATION_S, line)
+    seconds = [RING_START + RING_STEP * i for i in range(RING_FRAMES)]
+
+    def grab(connection, second):
+        api = connection.vehicle
+        ids = api.getIDList()
+        buses = [api.getPosition(v) for v in ids if v.startswith(f"{LINE}-")]
+        cars_now = vehicle_states(connection, {v for v in ids if v.startswith(f"{LINE}-")})
+        # Yolcu ilk saniyesinde durakta "yerleşir"; bekleyenler hâlâ araçta olmayanlardır.
+        waiting = {s["id"]: connection.busstop.getPersonCount(s["id"]) for s in plan["stops"]}
+        return second, buses, cars_now, waiting
+
+    states = sumo_run(scenario, [cars, line], seconds, grab,
+                      lambda c: QueueController(c, net, lights),
+                      extra=("--additional-files", str(stops), "--ignore-junction-blocker", str(IGNORE_BLOCKER_S)))
+
+    route = [net.getEdge(edge).getShape() for edge in plan["route"]]
+    view = View(bounds([p for shape in route for p in shape], 120), (WIDTH, 620))
+    base = base_map(view, road_segments(scenario.network))
+    paint = ImageDraw.Draw(base)
+    for shape in route:
+        paint.line([view(*p) for p in shape], fill=ROUTE, width=8, joint="curve")
+    places = {s["id"]: view(*net.getLane(s["lane"]).getShape()[-1]) for s in plan["stops"]}
+    for at in places.values():
+        dot(paint, at, 6, WHITE, TEXT)
+
+    frames = []
+    for second, buses, vehicles, waiting in states:
+        image, draw = canvas(806, "Kampüs ring hattı", RING_STEP * FPS)
+        panel = base.copy()
+        paint = ImageDraw.Draw(panel)
+        for x, y, *_ in vehicles:
+            dot(paint, view(x, y), 2.5, "#7f9ccc", None)
+        for stop, count in waiting.items():
+            if count:
+                x, y = places[stop]
+                paint.text((x + 9, y - 4), str(count), font=font(24, True), fill=STOPPED,
+                           anchor="lm", stroke_width=3, stroke_fill=WHITE)
+        for at in buses:
+            dot(paint, view(*at), 11, BUS)
+        image.paste(panel, (0, 58))
+        centered(draw, WIDTH / 2, 686, f"Hatta {len(buses)} araç · durakta {sum(waiting.values())} yolcu", 30, bold=True)
+        centered(draw, WIDTH / 2, 724, f"{RING_HEADWAY_MIN} dk'da bir sefer · simülasyon {second // 60} dk", 23)
+        centered(draw, WIDTH / 2, 752, "Turuncu: ring · kırmızı sayı: bekleyen yolcu", 21, MUTED)
+        frames.append(image)
+    save_gif(frames, target)
+
+
+GIFS = {
+    "isik": (signals_gif, "gif-isik.gif"),
+    "ambulans": (ambulance_gif, "gif-ambulans.gif"),
+    "ring": (ring_gif, "gif-ring.gif"),
+}
 
 
 def main(argv: list[str] | None = None) -> int:
