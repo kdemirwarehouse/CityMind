@@ -35,8 +35,8 @@ Docker Desktop açıkken, depo klasöründe (PowerShell):
 .\scripts\demo.ps1
 ```
 
-Bu komut dosyası (betik) gereken programları başlatır (kullanacağı bağlantı
-kapısı, yani port doluysa boş olanı seçer), örnek bir simülasyon hazırlar ve
+Bu komut dosyası (**betik**) gereken programları başlatır (kullanacağı bağlantı
+kapısı, yani **port** doluysa boş olanı seçer), örnek bir simülasyon hazırlar ve
 ekranı açar. Hazırlanan sonuç dosyasının tam adresi panoya kopyalanır: ekranda
 **Bitmiş koşuyu aç** düğmesine basın, dosya adı kutusuna `Ctrl+V` yapıştırıp
 **Oynat** deyin. Örnek simülasyon sonraki açılışlarda tekrar kullanılır;
@@ -57,7 +57,7 @@ doğrulanmadı**. Sayılar ve sınırları [sonuç belgesindedir](docs/sonuclar.
 ![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](docs/images/dashboard.png)
 
 Haritadaki yollar üzerlerindeki araç sayısına göre renklenir; renk koyulaştıkça
-yol kalabalıktır. Üstte özet sayılar, sağda olağan dışı durum (anomali) listesi
+yol kalabalıktır. Üstte özet sayılar, sağda olağan dışı durum (**anomali**) listesi
 vardır. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ![Harita ekranında biten bir koşunun tekrar oynatılması](docs/images/gif-tekrar-oynatma.gif)
@@ -71,7 +71,7 @@ Tamamlanmış bir simülasyon, video izler gibi baştan sona oynatılıyor. Hız
 Şehirdeki sensörlerden bazen bozuk veya tuhaf değerler gelebilir. Bunları
 yakalayan bölümü (dedektör) sınamak için sensör verisine bilerek bozuk değerler
 eklenir ve kaçının yakalandığı sayılır. Bu veri trafik simülasyonundan değil,
-ayrı bir programın ürettiği yapay sensör verisinden (sentetik sensör üreteci)
+ayrı bir programın ürettiği yapay sensör verisinden (**sentetik** sensör üreteci)
 gelir. Dedektör “normalin” ne olduğunu geçmiş verilerden öğrendiği için günün
 başında henüz alarm vermez. Tabloda “yanlış alarm”, sorun yokken verilen
 uyarıdır.
@@ -114,7 +114,7 @@ sabah trafiğini anlatır; sabah en kalabalık olanıdır. “Varan” hedefine 
 <!-- sinyal-tablosu:bitir -->
 
 Her durum 10 kez, her seferinde farklı bir rastgele trafikle denendi ve
-ortalaması alındı (10 tohumun ortalaması). “Tohum”, rastgele trafiği üreten
+ortalaması alındı (10 tohumun ortalaması). **“Tohum”**, rastgele trafiği üreten
 başlangıç sayısıdır: aynı tohum, birebir aynı trafiği verir. Parantez içindeki
 yüzde, sabit süreli ışığa göre farktır.
 
