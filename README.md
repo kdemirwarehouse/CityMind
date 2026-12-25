@@ -22,6 +22,19 @@ Docker ve internet bağlantısı gerekir.
 için [ekran belgesine](dashboard/README.md) bakın. Ayrıntılar:
 [Docker](docs/docker.md), Docker'sız kurulum [aşağıdaki belgede](docs/kullanim.md).
 
+### Windows: tek komutla demo
+
+Docker Desktop açıkken, depo klasöründe (PowerShell):
+
+```powershell
+.\scripts\demo.ps1
+```
+
+Betik servisleri başlatır (port doluysa boş port seçer), bitmiş bir demo koşusu
+hazırlar ve ekranı açar. Koşu dosyasının tam yolu panoya kopyalanır: ekranda
+**Bitmiş koşuyu aç** düğmesine basın, dosya adı kutusuna `Ctrl+V` yapıştırıp
+**Oynat** deyin. Hazır koşu tekrar kullanılır; yenisi için `-Yeni` ekleyin.
+
 ## Kısa sonuç
 
 Simülasyonda kuyruğa göre değişen ışık, sabit süreliye kıyasla dört talep
