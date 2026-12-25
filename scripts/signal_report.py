@@ -1,4 +1,4 @@
-"""Sinyal karşılaştırmasının grafiğini, özetini ve README tablosunu üretir.
+"""Sinyal karşılaştırmasının grafiğini, özetini ve belgelerdeki tablosunu üretir.
 
 Depo kökünden: python -m simulator.sumo.compare && python -m scripts.signal_report
 """
@@ -118,7 +118,7 @@ def update_readme(readme: Path, content: str, start: str = START, end_marker: st
     readme.write_bytes((head + block + tail).encode("utf-8"))
 
 
-def build(results: Path, images: Path, readme: Path | None) -> dict:
+def build(results: Path, images: Path, readmes: list[Path]) -> dict:
     data = json.loads(results.read_text(encoding="utf-8"))
     summary = summarize(data["runs"])
     caption = (
@@ -131,7 +131,7 @@ def build(results: Path, images: Path, readme: Path | None) -> dict:
         "uyari": SYNTHETIC, "atif": ATTRIBUTION, "net_sha256": data["net_sha256"],
         "duration_seconds": data["duration_seconds"], **summary,
     })
-    if readme:
+    for readme in readmes:
         update_readme(readme, table(summary))
     return summary
 
@@ -140,7 +140,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("build/signal-compare/results.json"))
     parser.add_argument("--images", type=Path, default=Path("docs/images"))
-    parser.add_argument("--readme", type=Path, default=Path("docs/sonuclar.md"))
+    parser.add_argument("--readme", type=Path, nargs="+",
+                        default=[Path("README.md"), Path("docs/sonuclar.md")])
     args = parser.parse_args(argv)
     try:
         build(args.results, args.images, args.readme)
