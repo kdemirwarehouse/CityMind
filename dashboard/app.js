@@ -118,6 +118,17 @@
     $("frame-time").textContent = `${index + 1}/${frames.length} · ${frames[index].timestamp}`;
   }
 
+  // İlk karede tek araç olabilir; görünüm koşunun tamamında geçen yollara göre ayarlanır.
+  function fitRun() {
+    const points = frames
+      .flatMap((frame) => frame.items)
+      .filter((item) => roads.has(item.sensor_id) && item.metrics.vehicle_count > 0)
+      .flatMap((item) => roads.get(item.sensor_id).geometry.coordinates.map(([lon, lat]) => [lat, lon]));
+    if (!points.length) return;
+    map.fitBounds(L.latLngBounds(points), { padding: [30, 30], animate: false });
+    fitted = true;
+  }
+
   $("run-file").addEventListener("change", async ({ target }) => {
     const file = target.files[0];
     if (!file) return;
@@ -139,6 +150,7 @@
     $("alert-count").textContent = "–";
     $("status").textContent = `Tekrar oynatma: ${file.name}`;
     $("status").className = "";
+    fitRun();
     showFrame(0);
   });
 
