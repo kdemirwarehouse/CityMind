@@ -200,7 +200,7 @@ def signals_gif(target: Path) -> None:
     base = base_map(view, road_segments(scenario.network))
     frames = []
     for pair in zip(*runs):
-        image, draw = canvas(690, "Aynı talep, aynı tohum", SIGNAL_STEP * FPS)
+        image, draw = canvas(690, "Aynı araçlar, iki farklı ışık", SIGNAL_STEP * FPS)
         for column, (label, (second, vehicles, states)) in enumerate(zip(("Sabit ışık", "Akıllı ışık"), pair)):
             panel = base.copy()
             paint = ImageDraw.Draw(panel)
