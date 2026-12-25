@@ -6,9 +6,17 @@ Gerekenler: requirements-gifs.txt ve hazır build/firat-v2 ağı. Trafik talebi 
 """
 
 import argparse
+import io
 import json
+import shutil
+import socket
 import subprocess
+import sys
+import time
+import urllib.request
+from contextlib import contextmanager
 from dataclasses import replace
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,6 +35,7 @@ from simulator.sumo.ring import (
 )
 from simulator.sumo.ring import PROFILE as RING_PROFILE
 from simulator.sumo.ring_route import plan_route
+from simulator.sumo.run import run
 from simulator.sumo.runtime import load_sumo
 from simulator.sumo.scenario import load_scenario
 from simulator.sumo.signal_control import QueueController
@@ -376,7 +385,83 @@ def ring_gif(target: Path) -> None:
     save_gif(frames, target)
 
 
+# --- Harita ekranında tekrar oynatma ------------------------------------------
+
+# Ekran 360 CSS pikselinde telefon düzenine geçer; 2 kat yoğunlukla 720 piksel olur.
+MAP_CSS = (360, 390)
+
+
+@contextmanager
+def dashboard():
+    """Gerçek backend'i boş bir portta açar; kapanışta yalnız bu süreci durdurur."""
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "backend.main:app", "--port", str(port), "--log-level", "warning"])
+    url = f"http://127.0.0.1:{port}/dashboard/"
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(url, timeout=1).close()
+                break
+            except OSError:
+                time.sleep(0.5)
+        else:
+            raise RuntimeError("Harita ekranı açılmadı.")
+        yield url
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+
+
+def replay_gif(target: Path) -> None:
+    """Biten bir koşunun telemetry.jsonl dosyasını ekranın kendi oynatmasıyla çeker."""
+    from playwright.sync_api import sync_playwright  # yalnız bu GIF tarayıcı ister
+
+    scenario = load_scenario(DEFAULT_SIGNALS)
+    output = WORK / "tekrar"
+    if (output / "manifest.json").is_file():
+        shutil.rmtree(output)  # yalnızca önceki GIF koşusunun çıktısı
+    run(scenario, output)
+    if not scenario.network.with_name("roads.geojson").is_file():
+        subprocess.run([sys.executable, "-m", "simulator.sumo.geojson"], check=True)
+    start = datetime.fromisoformat(scenario.run.start_utc.replace("Z", "+00:00"))
+
+    shots = []
+    with dashboard() as url, sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(viewport={"width": MAP_CSS[0], "height": 800}, device_scale_factor=2)
+        page.goto(url)
+        page.add_style_tag(content=f"#map {{ height: {MAP_CSS[1]}px !important; }}")
+        page.set_input_files("#run-file", str((output / "telemetry.jsonl").resolve()))
+        page.wait_for_selector("#play:not([disabled])")
+        page.wait_for_load_state("networkidle")  # harita karoları insin
+        for index in range(int(page.get_attribute("#timeline", "max")) + 1):
+            page.eval_on_selector(
+                "#timeline", "(e, i) => { e.value = i; e.dispatchEvent(new Event('input')); }", index)
+            page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            stamp = page.inner_text("#frame-time").split("· ")[1]
+            elapsed = (datetime.fromisoformat(stamp.replace("Z", "+00:00")) - start).total_seconds()
+            shots.append((int(elapsed), page.inner_text("#vehicles"), page.inner_text("#speed"),
+                          Image.open(io.BytesIO(page.locator("#map").screenshot())).convert("RGB")))
+        browser.close()
+
+    frames, total = [], shots[-1][0]
+    for elapsed, vehicles, speed, shot in shots:
+        image, draw = canvas(shot.height + 196, "Koşunun tekrar oynatılması", scenario.sample_seconds * FPS)
+        image.paste(shot, (0, 58))
+        base = shot.height + 58
+        draw.rectangle((16, base + 10, WIDTH - 16, base + 20), fill=ROAD)
+        draw.rectangle((16, base + 10, 16 + (WIDTH - 32) * elapsed / total, base + 20), fill=PURPLE)
+        centered(draw, WIDTH / 2, base + 30, f"{vehicles} araç · ortalama {speed.replace('.', ',')} km/sa", 30, bold=True)
+        centered(draw, WIDTH / 2, base + 70, f"simülasyon {elapsed} s / {total} s", 23, MUTED)
+        frames.append(image)
+    save_gif(frames, target)
+
+
 GIFS = {
+    "tekrar": (replay_gif, "gif-tekrar-oynatma.gif"),
     "isik": (signals_gif, "gif-isik.gif"),
     "ambulans": (ambulance_gif, "gif-ambulans.gif"),
     "ring": (ring_gif, "gif-ring.gif"),
