@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityMind · Ambulans senaryosu</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #replay label { font-weight: 600; }
+    aside table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+    aside th, aside td { border-bottom: 1px solid #ddd; padding: .25rem .3rem; text-align: right; }
+    aside th:first-child, aside td:first-child { text-align: left; }
+    aside .chosen { background: #fff3e0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ambulans senaryosu · <span id="trip">…</span></h1>
+    <p><strong>Kayıtlı bir SUMO koşusudur.</strong> Trafik talebi ve ambulansın görevi sentetiktir;
+      ışıklar sahada doğrulanmadı.</p>
+  </header>
+  <section id="replay" aria-label="Oynatma">
+    <label><input id="smart" type="checkbox"> Akıllı ışık: <span id="smart-state">kapalı</span></label>
+    <button id="play" type="button" disabled>Oynat</button>
+    <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Zaman" disabled>
+    <span id="frame-time"></span>
+  </section>
+  <p id="status" role="status">Yükleniyor…</p>
+  <main>
+    <div id="map"></div>
+    <aside>
+      <h2>Bu kayıt</h2>
+      <table id="this-run"></table>
+      <h2 id="average-title">10 tohum ortalaması</h2>
+      <table id="average"></table>
+      <h2>Harita</h2>
+      <p>Mor nokta ambulans, kesik çizgi rotası. Rotadaki daireler ışığın ambulansa gösterdiği renktir (gri: geride kaldı).
+        Turuncu-kırmızı yollar araç yoğunluğudur.</p>
+      <p><a href="index.html">← Canlı harita ekranı</a></p>
+    </aside>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script src="logic.js"></script>
+  <script src="ambulance.js"></script>
+</body>
+</html>

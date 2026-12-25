@@ -1,0 +1,280 @@
+{
+  "uyari": "Trafik talebi sentetiktir; gözlenen kampüs trafiğini göstermez.",
+  "atif": "© OpenStreetMap contributors",
+  "net_sha256": "827c719e238165dea2412611c4bdd5445513615893929aa1761be1dca9c7c0fd",
+  "ambulans": {
+    "origin_edge": "210369214#2",
+    "destination_edge": "1474730828",
+    "origin_name": "Anadolu Hastanesi çevresi",
+    "destination_name": "Fırat Üniversitesi Hastanesi",
+    "depart_s": 300
+  },
+  "seeds": 10,
+  "profiles": {
+    "low": {
+      "kapali": {
+        "ambulance_s": 361.6,
+        "ambulance_waiting_s": 111.5,
+        "others_waiting_s": 13.23,
+        "mean_queue": 1.23,
+        "others_arrived": 50.8
+      },
+      "acik": {
+        "ambulance_s": 242.0,
+        "ambulance_waiting_s": 6.0,
+        "others_waiting_s": 12.83,
+        "mean_queue": 1.08,
+        "others_arrived": 50.9
+      },
+      "not_arrived": {
+        "kapali": [],
+        "acik": []
+      },
+      "ambulance_s_seeds": {
+        "better": 10,
+        "same": 0,
+        "worse": 0,
+        "worst": -110.0
+      },
+      "others_waiting_s_seeds": {
+        "better": 6,
+        "same": 0,
+        "worse": 4,
+        "worst": 1.43
+      }
+    },
+    "normal": {
+      "kapali": {
+        "ambulance_s": 360.8,
+        "ambulance_waiting_s": 110.6,
+        "others_waiting_s": 13.81,
+        "mean_queue": 2.43,
+        "others_arrived": 102.7
+      },
+      "acik": {
+        "ambulance_s": 245.4,
+        "ambulance_waiting_s": 7.9,
+        "others_waiting_s": 13.19,
+        "mean_queue": 2.22,
+        "others_arrived": 103.1
+      },
+      "not_arrived": {
+        "kapali": [],
+        "acik": []
+      },
+      "ambulance_s_seeds": {
+        "better": 10,
+        "same": 0,
+        "worse": 0,
+        "worst": -110.0
+      },
+      "others_waiting_s_seeds": {
+        "better": 9,
+        "same": 0,
+        "worse": 1,
+        "worst": 0.06
+      }
+    },
+    "evening": {
+      "kapali": {
+        "ambulance_s": 360.9,
+        "ambulance_waiting_s": 106.7,
+        "others_waiting_s": 14.84,
+        "mean_queue": 5.08,
+        "others_arrived": 202.6
+      },
+      "acik": {
+        "ambulance_s": 245.4,
+        "ambulance_waiting_s": 5.4,
+        "others_waiting_s": 14.32,
+        "mean_queue": 4.8,
+        "others_arrived": 202.9
+      },
+      "not_arrived": {
+        "kapali": [],
+        "acik": []
+      },
+      "ambulance_s_seeds": {
+        "better": 10,
+        "same": 0,
+        "worse": 0,
+        "worst": -109.0
+      },
+      "others_waiting_s_seeds": {
+        "better": 7,
+        "same": 0,
+        "worse": 3,
+        "worst": 0.93
+      }
+    },
+    "morning": {
+      "kapali": {
+        "ambulance_s": 362.1,
+        "ambulance_waiting_s": 110.1,
+        "others_waiting_s": 17.23,
+        "mean_queue": 8.77,
+        "others_arrived": 296.5
+      },
+      "acik": {
+        "ambulance_s": 247.2,
+        "ambulance_waiting_s": 6.8,
+        "others_waiting_s": 16.48,
+        "mean_queue": 8.28,
+        "others_arrived": 298.1
+      },
+      "not_arrived": {
+        "kapali": [],
+        "acik": []
+      },
+      "ambulance_s_seeds": {
+        "better": 10,
+        "same": 0,
+        "worse": 0,
+        "worst": -110.0
+      },
+      "others_waiting_s_seeds": {
+        "better": 9,
+        "same": 0,
+        "worse": 1,
+        "worst": 0.7
+      }
+    }
+  },
+  "sweep": {
+    "seeds": 10,
+    "profiles": {
+      "low": {
+        "kapali": {
+          "ambulance_s": 356.8,
+          "ambulance_waiting_s": 110.4,
+          "others_waiting_s": 13.06,
+          "mean_queue": 1.22,
+          "others_arrived": 50.9
+        },
+        "acik": {
+          "ambulance_s": 237.4,
+          "ambulance_waiting_s": 2.6,
+          "others_waiting_s": 12.25,
+          "mean_queue": 1.03,
+          "others_arrived": 51.1
+        },
+        "not_arrived": {
+          "kapali": [],
+          "acik": []
+        },
+        "ambulance_s_seeds": {
+          "better": 10,
+          "same": 0,
+          "worse": 0,
+          "worst": -70.0
+        },
+        "others_waiting_s_seeds": {
+          "better": 9,
+          "same": 0,
+          "worse": 1,
+          "worst": 0.51
+        }
+      },
+      "normal": {
+        "kapali": {
+          "ambulance_s": 356.8,
+          "ambulance_waiting_s": 110.1,
+          "others_waiting_s": 13.85,
+          "mean_queue": 2.44,
+          "others_arrived": 102.7
+        },
+        "acik": {
+          "ambulance_s": 238.7,
+          "ambulance_waiting_s": 2.6,
+          "others_waiting_s": 12.87,
+          "mean_queue": 2.16,
+          "others_arrived": 103.2
+        },
+        "not_arrived": {
+          "kapali": [],
+          "acik": []
+        },
+        "ambulance_s_seeds": {
+          "better": 10,
+          "same": 0,
+          "worse": 0,
+          "worst": -68.0
+        },
+        "others_waiting_s_seeds": {
+          "better": 10,
+          "same": 0,
+          "worse": 0,
+          "worst": -0.09
+        }
+      },
+      "evening": {
+        "kapali": {
+          "ambulance_s": 354.33,
+          "ambulance_waiting_s": 104.33,
+          "others_waiting_s": 15.4,
+          "mean_queue": 5.31,
+          "others_arrived": 202.8
+        },
+        "acik": {
+          "ambulance_s": 237.22,
+          "ambulance_waiting_s": 1.89,
+          "others_waiting_s": 14.55,
+          "mean_queue": 4.92,
+          "others_arrived": 202.8
+        },
+        "not_arrived": {
+          "kapali": [
+            9
+          ],
+          "acik": [
+            9
+          ]
+        },
+        "ambulance_s_seeds": {
+          "better": 9,
+          "same": 0,
+          "worse": 0,
+          "worst": -86.0
+        },
+        "others_waiting_s_seeds": {
+          "better": 8,
+          "same": 1,
+          "worse": 1,
+          "worst": 0.42
+        }
+      },
+      "morning": {
+        "kapali": {
+          "ambulance_s": 357.0,
+          "ambulance_waiting_s": 104.6,
+          "others_waiting_s": 17.84,
+          "mean_queue": 9.06,
+          "others_arrived": 297.1
+        },
+        "acik": {
+          "ambulance_s": 240.3,
+          "ambulance_waiting_s": 1.6,
+          "others_waiting_s": 16.48,
+          "mean_queue": 8.27,
+          "others_arrived": 298
+        },
+        "not_arrived": {
+          "kapali": [],
+          "acik": []
+        },
+        "ambulance_s_seeds": {
+          "better": 10,
+          "same": 0,
+          "worse": 0,
+          "worst": -69.0
+        },
+        "others_waiting_s_seeds": {
+          "better": 7,
+          "same": 0,
+          "worse": 3,
+          "worst": 0.33
+        }
+      }
+    }
+  }
+}

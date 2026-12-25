@@ -106,8 +106,8 @@ jobs:
       - name: Çevrimdışı ağda SUMO ve backend akışını doğrula
         run: |
           python -c "from simulator.sumo.runtime import load_sumo; load_sumo()"
-          python -m pytest -v tests/test_traffic_e2e.py tests/test_map_geojson.py tests/test_signal_control.py tests/test_ring.py
+          python -m pytest -v tests/test_traffic_e2e.py tests/test_map_geojson.py tests/test_signal_control.py tests/test_ring.py tests/test_ambulance.py
       - name: README görsel betiğini doğrula
         run: |
           python -m pip install -r requirements-docs.txt
-          python -m pytest -v tests/test_readme_images.py
+          python -m pytest -v tests/test_readme_images.py tests/test_ambulance_report.py tests/test_readme_tables.py
