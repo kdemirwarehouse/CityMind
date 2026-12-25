@@ -32,6 +32,16 @@ Bitmiş bir koşuyu izlemek için "Bitmiş koşuyu aç" ile çıktı dizinindeki
 Dosya tarayıcıda okunur, sunucuya gönderilmez. Anomaliler gösterilmez; aracı
 olmayan örnek anları olay üretmediği için zaman çubuğunda yer almaz.
 
+## Ambulans senaryosu
+
+<http://localhost:8000/dashboard/ambulance.html> kayıtlı iki koşuyu oynatır:
+**Akıllı ışık** kapalı ve açık ([ADR-0012](../contracts/adr/0012-ambulance-priority.md)).
+Backend API'si kullanmaz; kayıt `data/ambulans.json` dosyasındadır ve
+`python -m simulator.sumo.ambulance && python -m scripts.ambulance_report`
+ile yeniden üretilir.
+
+![Ambulans senaryosu ekranı](../docs/images/ambulans-ekrani.png)
+
 ## Testler
 
 ```sh
