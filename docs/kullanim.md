@@ -180,3 +180,21 @@ SUMO paketi eksikse bu test atlanır.
 python -m pytest -v tests/
 python -m pytest -v tests/test_traffic_e2e.py
 ```
+
+## README GIF'leri
+
+Hazır `build/firat-v2/` ağıyla, depo kökünden bir kez kurun:
+
+```sh
+python -m pip install -r requirements-gifs.txt
+python -m playwright install chromium
+```
+
+Sonra tek komutla dört GIF yeniden üretilir:
+
+```sh
+python -m scripts.readme_gifs
+```
+
+Tek GIF için sonuna `tekrar`, `isik`, `ambulans` veya `ring` ekleyin. Harita GIF'i
+gerçek ekrandan çekilir; harita altlığı için internet gerekir.

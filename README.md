@@ -45,6 +45,10 @@ doğrulanmadı**. Sayılar ve sınırları [sonuç belgesindedir](docs/sonuclar.
 Yollar araç yoğunluğuna göre renklenir; üstte göstergeler, sağda anomali listesi
 vardır. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
+![Harita ekranında biten bir koşunun tekrar oynatılması](docs/images/gif-tekrar-oynatma.gif)
+
+Biten bir koşu harita ekranında baştan sona oynatılır. Hız: **100x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
 ## Anomali tespiti
 
 ![Bir günlük sensör akışında yakalanan ve kaçan anomaliler ile yanlış alarmlar](docs/images/anomali.png)
@@ -88,12 +92,22 @@ sahada doğrulanmadı.
 
 10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
 
+![Aynı trafikte sabit ışık ve akıllı ışık yan yana, altında anlık bekleme](docs/images/gif-isik.gif)
+
+Aynı talep ve tohumla sabit ışık ve kuyruğa göre değişen (akıllı) ışık; bu tek bir koşudur, ortalamalar yukarıdaki tablodadır. Hız: **20x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
 ## Tekrar oynatma
 
 ![Zaman çubuğuyla tekrar oynatılan bir koşunun harita ekranı](docs/images/tekrar-oynatma.png)
 
 Bitmiş bir koşu ekrandan açılıp zaman çubuğuyla ileri geri izlenebilir.
 **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
+## Ambulans senaryosu
+
+![Ambulans, yeşil öncelik kapalı ve açıkken](docs/images/gif-ambulans.gif)
+
+Aynı trafikte ambulans öncelik açıkken daha erken varır (tek koşu; [10 tohumluk sonuçlarda](docs/sonuclar.md) fark koşuya göre değişir). Hız: **40x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Yol ağı ve ışıklar
 
@@ -128,6 +142,10 @@ değildir. © OpenStreetMap contributors.
 
 Sık sefer yolcunun beklemesini kısaltır ama daha çok araç ister. Sefer sıklığı,
 yolcu sayısı ve **trafik talebi sentetiktir**.
+
+![Ring araçlarının güzergâhta ilerlemesi ve duraklarda bekleyen yolcular](docs/images/gif-ring.gif)
+
+Modellenen ring hattı 5 dakikada bir seferle çalışır; güzergâh resmi değildir, sefer sıklığı ve yolcu talebi de sentetiktir. Hız: **50x**. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
 
 ## Belgeler
 
