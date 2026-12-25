@@ -6,10 +6,6 @@ OpenStreetMap’ten gelir, araç talebi sentetiktir**; sonuçlar gerçek kampüs
 trafiğini göstermez. Trafik ışıklarının varlığı OSM kaydına dayanır,
 [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
 
-![Zaman çubuğuyla tekrar oynatılan bir koşunun harita ekranı](docs/images/tekrar-oynatma.png)
-
-Gerçek bir SUMO koşusu (`morning`, tohum 42). © OpenStreetMap contributors.
-
 ## 3 adımda çalıştırma
 
 Docker ve internet bağlantısı gerekir.
@@ -39,7 +35,99 @@ hazırlar ve ekranı açar. Koşu dosyasının tam yolu panoya kopyalanır: ekra
 
 Simülasyonda kuyruğa göre değişen ışık, sabit süreliye kıyasla dört talep
 profilinde de ortalama beklemeyi azalttı. Pekiştirmeli öğrenme bu basit
-kuraldan iyi olmadı. Sayılar ve sınırları [sonuç belgesindedir](docs/sonuclar.md).
+kuraldan iyi olmadı. **Trafik talebi sentetiktir** ve **ışıklar sahada
+doğrulanmadı**. Sayılar ve sınırları [sonuç belgesindedir](docs/sonuclar.md).
+
+## Harita ekranı
+
+![Yol yoğunluğu, göstergeler ve anomali listesi olan harita ekranı](docs/images/dashboard.png)
+
+Yollar araç yoğunluğuna göre renklenir; üstte göstergeler, sağda anomali listesi
+vardır. **Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
+## Anomali tespiti
+
+![Bir günlük sensör akışında yakalanan ve kaçan anomaliler ile yanlış alarmlar](docs/images/anomali.png)
+
+Sensör verisine bilerek bozuk değerler eklenir ve dedektörün hangilerini
+yakaladığı sayılır. Bu veri trafik simülasyonundan değil, sentetik sensör
+üretecinden gelir; günün başında dedektör henüz yeterli geçmiş toplamadığı için
+alarm vermez.
+
+<!-- anomali-tablosu:basla -->
+| Eklenen anomali | Olay | Yakalanan | Yanlış alarm |
+| --- | ---: | ---: | ---: |
+| olayların %5'i | 5760 | 257/292 (%88) | 29/5468 (%0.5) |
+| yok | 5760 | – | 21/5760 (%0.4) |
+<!-- anomali-tablosu:bitir -->
+
+## Akıllı sinyal kontrolü
+
+![Sabit süreli, kuyruğa göre ve RL ile ışık kontrolünün karşılaştırması](docs/images/sinyal-karsilastirma.png)
+
+Aynı trafik üç ışık yöntemiyle koşuldu; beklemede ve duran araçta düşük değer
+iyidir. **Trafik talebi sentetiktir**, faz süreleri gerçek değildir ve ışıklar
+sahada doğrulanmadı.
+
+<!-- sinyal-tablosu:basla -->
+| Profil | Yöntem | Bekleme (s) | Duran araç | Varan | Yarım kalan |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `low` | Sabit süreli | 13.3 | 1.1 | 50.9 | 24.1 |
+| `low` | Kuyruğa göre | 5.3 (-60%) | 0.5 (-59%) | 51.6 (+1%) | 23.4 (-3%) |
+| `low` | Pekiştirmeli öğrenme | 5.6 (-58%) | 0.5 (-58%) | 51.4 (+1%) | 23.6 (-2%) |
+| `normal` | Sabit süreli | 13.8 | 2.3 | 102.4 | 47.6 |
+| `normal` | Kuyruğa göre | 5.0 (-64%) | 0.8 (-63%) | 104.2 (+2%) | 45.8 (-4%) |
+| `normal` | Pekiştirmeli öğrenme | 5.3 (-62%) | 0.9 (-61%) | 103.9 (+1%) | 46.1 (-3%) |
+| `evening` | Sabit süreli | 15.2 | 5.1 | 202.0 | 98.0 |
+| `evening` | Kuyruğa göre | 5.1 (-67%) | 1.7 (-66%) | 207.9 (+3%) | 92.1 (-6%) |
+| `evening` | Pekiştirmeli öğrenme | 6.4 (-58%) | 2.1 (-58%) | 207.5 (+3%) | 92.5 (-6%) |
+| `morning` | Sabit süreli | 18.1 | 9.1 | 296.3 | 153.7 |
+| `morning` | Kuyruğa göre | 9.1 (-50%) | 4.6 (-50%) | 302.0 (+2%) | 148.0 (-4%) |
+| `morning` | Pekiştirmeli öğrenme | 9.6 (-47%) | 4.8 (-47%) | 301.1 (+2%) | 148.9 (-3%) |
+<!-- sinyal-tablosu:bitir -->
+
+10 tohumun ortalaması; parantez içi sabit süreliye göre farktır.
+
+## Tekrar oynatma
+
+![Zaman çubuğuyla tekrar oynatılan bir koşunun harita ekranı](docs/images/tekrar-oynatma.png)
+
+Bitmiş bir koşu ekrandan açılıp zaman çubuğuyla ileri geri izlenebilir.
+**Trafik talebi sentetiktir.** © OpenStreetMap contributors.
+
+## Yol ağı ve ışıklar
+
+![Fırat Üniversitesi çevresindeki yol ağı ve trafik ışıkları](docs/images/harita.png)
+
+Simülasyonun kullandığı yollar ve ışıklı noktalar. Işık kayıtları
+OpenStreetMap'ten gelir ve [sahada doğrulanmadı](docs/asama-3-kavsak-listesi.md).
+© OpenStreetMap contributors.
+
+![sumo-gui: kuyruk kuralıyla yönetilen kavşak grubu](docs/images/sumo-gui.png)
+
+Simülatörün kendi penceresinden bir kavşak grubu: kırmızı ve yeşil çizgiler
+ışığın o anki durumudur, araçlar 3 kat büyük çizilmiştir. **Trafik talebi
+sentetiktir.** © OpenStreetMap contributors.
+
+## Talep profilleri
+
+![Dört talep profilinde araç sayısı, kuyruk ve ortalama bekleme](docs/images/profiller.png)
+
+Araç sayısı profille artıyor ama kuyruk ve bekleme hep sıfır: bu eski kısa
+yolculuk modelinde hiçbir rota ışıktan geçmiyor, kampüste bekleme olmadığı
+anlamına gelmez. **Trafik talebi sentetiktir.**
+
+## Ring hattı
+
+![Modellenen kampüs ring güzergâhı ve durakları](docs/images/ring-hatti.png)
+
+Durak adları ve konumları OpenStreetMap'ten alındı; aradaki yol resmi güzergâh
+değildir. © OpenStreetMap contributors.
+
+![Sefer sıklığına göre yolcu beklemesi, tur süresi ve diğer araçların beklemesi](docs/images/ring-sonuclari.png)
+
+Sık sefer yolcunun beklemesini kısaltır ama daha çok araç ister. Sefer sıklığı,
+yolcu sayısı ve **trafik talebi sentetiktir**.
 
 ## Belgeler
 
