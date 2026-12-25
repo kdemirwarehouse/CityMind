@@ -65,6 +65,26 @@ python -m simulator.sumo.compare
 python -m scripts.signal_report
 ```
 
+### Anomali tespiti
+
+![Yakalanan ve kaçan anomaliler ile yanlış alarmlar](images/anomali.png)
+
+<!-- anomali-tablosu:basla -->
+| Eklenen anomali | Olay | Yakalanan | Yanlış alarm |
+| --- | ---: | ---: | ---: |
+| olayların %5'i | 5760 | 257/292 (%88) | 29/5468 (%0.5) |
+| yok | 5760 | – | 21/5760 (%0.4) |
+<!-- anomali-tablosu:bitir -->
+
+Tohum 11-15, her biri 96 adımlık bir gün. **Sensör verisi ve anomaliler
+sentetiktir**; sonuçlar gerçek sensörlerdeki başarıyı göstermez. Yöntem
+[ADR-0006](../contracts/adr/0006-trend-aware-anomaly-score.md) içindedir.
+Yeniden üretmek için:
+
+```sh
+python -m scripts.anomaly_report
+```
+
 ### Kampüs ring hattı
 
 **Ring ne sıklıkla kalkarsa yolcu ne kadar bekler?** Modellenen turda bekleme,

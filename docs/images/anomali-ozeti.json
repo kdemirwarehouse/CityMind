@@ -1,0 +1,27 @@
+{
+  "uyari": "Sensör verisi ve anomaliler sentetiktir (CityMind simülatörü); gerçek ölçüm değildir.",
+  "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "ticks": 96,
+  "rates": [
+    {
+      "anomaly_rate": 0.05,
+      "events": 5760,
+      "injected": 292,
+      "detected_injected": 257,
+      "false_alarms": 29
+    },
+    {
+      "anomaly_rate": 0.0,
+      "events": 5760,
+      "injected": 0,
+      "detected_injected": 0,
+      "false_alarms": 21
+    }
+  ]
+}
